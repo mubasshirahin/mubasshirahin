@@ -1,0 +1,245 @@
+/* Education page — builds on styles.css */
+
+.edu-hero {
+  padding: 96px 0 120px;
+}
+
+.edu-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 64px;
+}
+
+.edu-hero__title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(40px, 4.6vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.record {
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.record div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.record div:last-child {
+  border-bottom: 0;
+}
+
+.record dt,
+.record span {
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.record dd {
+  font-weight: 500;
+}
+
+.record__lead {
+  font-family: var(--serif);
+  font-size: 20px;
+}
+
+/* timeline */
+
+.timeline__entry {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) 96px;
+  gap: 32px;
+  padding: 32px 0;
+  border-top: 1px solid var(--line);
+}
+
+.timeline__entry:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.timeline__year {
+  color: var(--text-2);
+}
+
+.timeline__body h3 {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.timeline__school {
+  margin-top: 4px;
+  color: var(--text-2);
+}
+
+.timeline__body p:not(.timeline__school):not(.timeline__subjects) {
+  max-width: 640px;
+  margin-top: 16px;
+  color: var(--text-2);
+}
+
+.timeline__subjects {
+  margin-top: 16px;
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.timeline__result {
+  font-weight: 500;
+  text-align: right;
+}
+
+.timeline__entry:first-child .timeline__result {
+  color: var(--accent);
+}
+
+/* courses */
+
+.courses {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.courses li {
+  padding: 24px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.courses h3 {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.courses p {
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+/* next step */
+
+.edu-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 80px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.edu-next p {
+  margin-right: auto;
+  font-family: var(--serif);
+  font-size: 24px;
+}
+
+@media (max-width: 1080px) {
+  .edu-hero {
+    padding: 64px 0 80px;
+  }
+
+  .edu-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  .courses {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .edu-hero__title {
+    font-size: 36px;
+  }
+
+  .timeline__entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+  }
+
+  .timeline__body {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .courses {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .record div {
+    grid-template-columns: 80px minmax(0, 1fr) auto;
+    padding: 16px;
+  }
+
+  .edu-next p {
+    width: 100%;
+  }
+}
+
+/* ---------- scroll story (education.html with story.css + story.js) ---------- */
+
+.edu-story-hero .hero__title {
+  font-size: clamp(40px, 4.4vw, 64px);
+}
+
+.record--story {
+  max-width: 480px;
+  margin-top: 32px;
+}
+
+.chapter__col--wide {
+  width: min(100%, 640px);
+}
+
+.timeline--story {
+  margin-top: 40px;
+}
+
+.timeline--story .timeline__entry {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px;
+}
+
+.timeline--story .timeline__body {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.timeline--story .timeline__year {
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.courses--story {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 40px;
+}
+
+.courses--story li {
+  padding: 20px;
+}
+
+@media (max-width: 720px) {
+  .courses--story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

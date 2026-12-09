@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Education — Mubasshir Ahin</title>
+  <meta name="description" content="The academic record of Mubasshir Ahin: BSc in Computer Science and Engineering at AUST, HSC and SSC with GPA 5.00, core coursework and certificates." />
+  <meta name="theme-color" content="#0f0f0e" />
+  <meta property="og:title" content="Education — Mubasshir Ahin" />
+  <meta property="og:description" content="Academic record, coursework and certificates of a CSE student at AUST." />
+  <meta property="og:image" content="assets/img/avatar.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f0f0e'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23ece8e0' text-anchor='middle'%3EMA%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="story.css" />
+  <link rel="stylesheet" href="education.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="nav" id="nav">
+    <div class="nav__inner">
+      <a class="brand" href="index.html" aria-label="Mubasshir Ahin, home">
+        <span class="brand__mark" aria-hidden="true">MA</span>
+        <span class="brand__name">Mubasshir Ahin</span>
+      </a>
+
+      <nav class="nav__links" id="navLinks" aria-label="Main">
+        <a href="index.html#about">About</a>
+        <a href="index.html#projects">Projects</a>
+        <a href="index.html#skills">Skills</a>
+        <a href="education.html" aria-current="page">Education</a>
+        <a href="index.html#certificates">Certificates</a>
+        <a href="index.html#photos">Photos</a>
+      </nav>
+
+      <div class="nav__end">
+        <a class="btn btn--small btn--primary" href="index.html#contact">Get in touch</a>
+        <button class="nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <span class="nav__progress" id="progress" aria-hidden="true"></span>
+  </header>
+
+  <!-- The figure: nine cube tiles that rebuild themselves for every chapter -->
+  <div class="stage" id="stage" aria-hidden="true">
+    <div class="stage__inner" id="stageInner">
+      <span class="stage__backdrop" id="stageBackdrop"></span>
+      <svg class="stage__svg" viewBox="0 0 400 400">
+        <g class="stage__edges" id="stageEdges">
+          <line x1="200" y1="110" x2="130" y2="200" /><line x1="200" y1="110" x2="270" y2="200" />
+          <line x1="130" y1="200" x2="95" y2="290" /><line x1="130" y1="200" x2="165" y2="290" />
+          <line x1="270" y1="200" x2="235" y2="290" /><line x1="270" y1="200" x2="305" y2="290" />
+        </g>
+        <g id="stageTiles"></g>
+      </svg>
+      <p class="stage__caption" id="stageCaption"><span id="stageNo">01</span><span id="stageLabel">Hello, world</span></p>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- 01 OVERVIEW -->
+    <section class="hero edu-story-hero" id="overview">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow hero__in">Education</p>
+          <h1 class="hero__title" id="heroTitle">Computer Science and Engineering at AUST</h1>
+          <p class="hero__lead hero__in">
+            A degree in progress at Ahsanullah University of Science and Technology,
+            GPA 5.00 in both HSC and SSC before it, and a lot of late nights spent
+            learning things that never made it onto a certificate.
+          </p>
+          <dl class="record record--story hero__in" aria-label="Academic summary">
+            <div><dt>Degree</dt><dd>BSc in CSE</dd><span>Ongoing</span></div>
+            <div><dt>University</dt><dd>AUST, Dhaka</dd><span>Since 2022</span></div>
+            <div><dt>HSC</dt><dd class="record__lead">GPA 5.00</dd><span>2021</span></div>
+            <div><dt>SSC</dt><dd class="record__lead">GPA 5.00</dd><span>2019</span></div>
+          </dl>
+        </div>
+        <div class="hero__slot" id="heroSlot" data-shape="cap" data-label="Class of AUST"></div>
+      </div>
+
+      <a class="scroll-cue" id="scrollCue" href="#timeline">
+        <span class="scroll-cue__line"><i></i></span>
+        Scroll to explore
+      </a>
+    </section>
+
+    <!-- 02 TIMELINE -->
+    <section class="chapter" id="timeline" data-shape="steps" data-label="One step at a time">
+      <div class="container">
+        <div class="chapter__col chapter__col--wide">
+          <p class="eyebrow">Chapter 02 · Timeline</p>
+          <h2 class="h2" data-split>From school to university</h2>
+          <p class="lead" data-split>Three institutions, newest first.</p>
+
+          <ol class="timeline timeline--story">
+          <li class="timeline__entry reveal">
+            <p class="timeline__year">2022 – now</p>
+            <div class="timeline__body">
+              <h3>BSc in Computer Science and Engineering</h3>
+              <p class="timeline__school">Ahsanullah University of Science and Technology, Dhaka</p>
+              <p>Working through the core of computer science: algorithms, systems, databases and the occasional 3 a.m. debugging session. Learning to build things that are clean, fast and useful.</p>
+              <p class="timeline__subjects">Algorithms · OOP · Databases · Operating systems · Networks</p>
+            </div>
+            <span class="timeline__result">Ongoing</span>
+          </li>
+          <li class="timeline__entry reveal" data-beat="medal" data-label="GPA 5.00">
+            <p class="timeline__year">2021</p>
+            <div class="timeline__body">
+              <h3>Higher Secondary Certificate</h3>
+              <p class="timeline__school">Govt. City College, Chattogram · Science</p>
+              <p>Finished the science stream with a growing suspicion that I liked building things more than memorising them. Somewhere in here the camera became a permanent companion.</p>
+              <p class="timeline__subjects">Physics · Chemistry · Mathematics · ICT</p>
+            </div>
+            <span class="timeline__result">GPA 5.00</span>
+          </li>
+          <li class="timeline__entry reveal">
+            <p class="timeline__year">2019</p>
+            <div class="timeline__body">
+              <h3>Secondary School Certificate</h3>
+              <p class="timeline__school">Halishahar Cantonment Public School and College · Science</p>
+              <p>Where the foundation was laid: science, mathematics, and the first proper detour into photography.</p>
+              <p class="timeline__subjects">Science · Mathematics · English · ICT</p>
+            </div>
+            <span class="timeline__result">GPA 5.00</span>
+          </li>
+        </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 COURSEWORK -->
+    <section class="chapter" id="coursework" data-shape="chip" data-label="The fundamentals">
+      <div class="container">
+        <div class="chapter__col chapter__col--wide">
+          <p class="eyebrow">Chapter 03 · Coursework</p>
+          <h2 class="h2" data-split>What I'm studying</h2>
+          <p class="lead" data-split>The courses that shape how I think about software. Not always glamorous, but this is where the fundamentals live.</p>
+
+          <ul class="courses courses--story">
+          <li class="reveal"><h3>Data Structures and Algorithms</h3><p>Arrays, trees, graphs and the art of not writing O(n²) by accident.</p></li>
+          <li class="reveal"><h3>Object Oriented Programming</h3><p>Classes, inheritance and learning why composition usually wins.</p></li>
+          <li class="reveal" data-beat="database" data-label="Keeping the data honest"><h3>Database Systems</h3><p>Normalisation, SQL and keeping the data honest.</p></li>
+          <li class="reveal"><h3>Operating Systems</h3><p>Processes, memory and the scheduler doing its thing.</p></li>
+          <li class="reveal" data-beat="signal" data-label="Why the Wi-Fi dies"><h3>Computer Networks</h3><p>Packets, protocols and why the Wi-Fi dies at the worst time.</p></li>
+          <li class="reveal"><h3>Discrete Mathematics</h3><p>Logic, sets and proofs, the quiet backbone of CSE.</p></li>
+          <li class="reveal"><h3>Software Engineering</h3><p>Requirements, design and shipping something that survives.</p></li>
+          <li class="reveal"><h3>Digital Logic Design</h3><p>Gates, flip-flops and the hardware underneath it all.</p></li>
+        </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 CERTIFICATES -->
+    <section class="chapter" id="certifications" data-shape="cert" data-label="The paper trail">
+      <div class="container">
+        <div class="chapter__col">
+          <p class="eyebrow">Chapter 04 · Certificates</p>
+          <h2 class="h2" data-split>Outside the classroom</h2>
+          <p class="lead" data-split>Six courses in photography, editing and Python. Open a row to see the certificate.</p>
+
+          <div class="cert-table cert-table--story" role="list">
+            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_Programming_Hero1.jpg" data-title="Python Course 2021" data-issuer="Programming Hero" data-year="2022">
+            <span class="cert-row__title">Python Course 2021</span><span class="cert-row__issuer">Programming Hero</span><span class="cert-row__year">2022</span>
+          </button>
+            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_10ms3.jpg" data-title="Mobile Photography" data-issuer="10 Minute School" data-year="2022">
+            <span class="cert-row__title">Mobile Photography</span><span class="cert-row__issuer">10 Minute School</span><span class="cert-row__year">2022</span>
+          </button>
+            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_10ms1.jpg" data-title="Wedding Photography" data-issuer="10 Minute School" data-year="2022">
+            <span class="cert-row__title">Wedding Photography</span><span class="cert-row__issuer">10 Minute School</span><span class="cert-row__year">2022</span>
+          </button>
+            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_Ghoori3.jpg" data-title="Professional Photography Business" data-issuer="Ghoori Learning" data-year="2022">
+            <span class="cert-row__title">Professional Photography Business</span><span class="cert-row__issuer">Ghoori Learning</span><span class="cert-row__year">2022</span>
+          </button>
+            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_taz_academy1.jpg" data-title="Digital Photography Quiz" data-issuer="Taj Learning Academy" data-year="2022">
+            <span class="cert-row__title">Digital Photography Quiz</span><span class="cert-row__issuer">Taj Learning Academy</span><span class="cert-row__year">2022</span>
+          </button>
+            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_10ms_spoken_english.jpg" data-title="Spoken English from Home" data-issuer="10 Minute School" data-year="2021">
+              <span class="cert-row__title">Spoken English from Home</span><span class="cert-row__issuer">10 Minute School</span><span class="cert-row__year">2021</span>
+            </button>
+            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_Ghoori1.jpg" data-title="Basic Photography Course" data-issuer="Ghoori Learning" data-year="2021">
+            <span class="cert-row__title">Basic Photography Course</span><span class="cert-row__issuer">Ghoori Learning</span><span class="cert-row__year">2021</span>
+          </button>
+          </div>
+        </div>
+      </div>
+      <div class="cert-preview" id="certPreview" aria-hidden="true"><img src="" alt="" /></div>
+    </section>
+
+    <!-- 05 NEXT -->
+    <section class="chapter" id="next" data-shape="prompt" data-label="Back to building">
+      <div class="container">
+        <div class="chapter__col">
+          <p class="eyebrow">Chapter 05 · Next</p>
+          <h2 class="h2" data-split>Want to see what all this turned into?</h2>
+          <p class="lead" data-split>Six projects, from rental listings to a pixel-art game, built alongside the coursework.</p>
+          <div class="hero__actions reveal">
+            <a class="btn btn--primary" href="index.html#projects">See projects</a>
+            <a class="btn btn--ghost" href="mailto:mubasshirahin@gmail.com">Email me</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> Mubasshir Ahin</span>
+      <span>Built by hand with HTML, CSS, JavaScript and GSAP</span>
+      <a href="#overview">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Certificate viewer" hidden>
+    <div class="lightbox__top">
+      <span id="lbTitle"></span>
+      <span class="lightbox__count" id="lbCount"></span>
+      <button class="btn btn--small btn--ghost" id="lbClose" type="button">Close <kbd>Esc</kbd></button>
+    </div>
+    <button class="lightbox__nav lightbox__nav--prev" id="lbPrev" type="button" aria-label="Previous certificate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <figure class="lightbox__figure"><img id="lbImage" src="" alt="" /></figure>
+    <button class="lightbox__nav lightbox__nav--next" id="lbNext" type="button" aria-label="Next certificate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script src="script.js"></script>
+  <script src="story.js"></script>
+</body>
+</html>

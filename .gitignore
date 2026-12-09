@@ -1,0 +1,10 @@
+node_modules/
+assets/raw/
+.DS_Store
+Thumbs.db
+*.log
+
+# local only
+.claude/
+unslop/
+linkedin-diagrams/
