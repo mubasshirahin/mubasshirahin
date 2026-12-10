@@ -671,9 +671,11 @@
     ];
     const numberOf = (sec) => ((sec && sec.querySelector(".eyebrow")?.textContent.match(/\d+/)) || ["00"])[0];
 
-    // a chapter's figure finishes forming as its heading reaches the upper third
+    // a chapter's figure only starts changing once its heading is well on screen
+    // (60% down) and finishes as the heading reaches the top quarter
     $$(".chapter[data-shape]").forEach((sec) => {
-      list.push({ pos: docTop(sec) - vh * 0.35, len: vh * 0.4, shape: sec.dataset.shape, no: numberOf(sec), label: sec.dataset.label });
+      const head = sec.querySelector(".eyebrow, h2") || sec;
+      list.push({ pos: docTop(head) - vh * 0.25, len: vh * 0.35, shape: sec.dataset.shape, no: numberOf(sec), label: sec.dataset.label });
     });
 
     // a beat finishes forming as its element reaches the middle of the screen
@@ -687,7 +689,7 @@
     stops[0].pos = Math.min(0, stops[0].pos);
     stops.forEach((st, i) => {
       st.at = i === 0 ? [0.5, 0.5] : PATH[(i - 1) % PATH.length];
-      st.scale = i === 0 ? 1 : st.len > vh * 0.35 ? 1 : 0.86; // beats sit a little smaller
+      st.scale = i === 0 ? 1 : st.len > vh * 0.33 ? 1 : 0.86; // beats sit a little smaller
     });
     lastKey = "";
   }
