@@ -102,6 +102,15 @@ Run it from the project root:
 powershell -ExecutionPolicy Bypass -File tools/build-images.ps1
 ```
 
+To pull gallery photos straight from a folder of numbered originals
+(`1.jpg`, `2.png`, …), pass `-PhotoSource`. Each file becomes `photoNN.jpg`,
+camera rotation (EXIF) is applied, and PNGs are converted to JPEG. Delete the
+old `photo*.jpg` files first if the new set is smaller.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/build-images.ps1 -PhotoSource "E:\PHOTOGRAPHY"
+```
+
 ## Credits
 
 Photography and content © Mubasshir Ahin. Typefaces: Fraunces and Manrope

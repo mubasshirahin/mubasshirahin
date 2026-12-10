@@ -1,5 +1,10 @@
 # Resize downloaded photos into web-ready versions.
 # Usage: powershell -ExecutionPolicy Bypass -File tools/build-images.ps1
+#        powershell -ExecutionPolicy Bypass -File tools/build-images.ps1 -PhotoSource "E:\PHOTOGRAPHY"
+# -PhotoSource: folder of numbered originals (1.jpg, 2.png, ...). Each becomes
+# photoNN.jpg. Without it, assets/raw/photo*.jpg is used.
+
+param([string]$PhotoSource)
 
 Add-Type -AssemblyName System.Drawing
 
@@ -25,6 +30,16 @@ function Save-Resized {
   }
 
   try {
+    # Respect camera EXIF orientation (tag 0x0112) so portraits stay upright.
+    if ($sourceImage.PropertyIdList -contains 0x0112) {
+      $flip = switch ([int]$sourceImage.GetPropertyItem(0x0112).Value[0]) {
+        2 { "RotateNoneFlipX" } 3 { "Rotate180FlipNone" } 4 { "Rotate180FlipX" }
+        5 { "Rotate90FlipX" } 6 { "Rotate90FlipNone" } 7 { "Rotate270FlipX" } 8 { "Rotate270FlipNone" }
+        default { $null }
+      }
+      if ($flip) { $sourceImage.RotateFlip($flip) }
+    }
+
     $biggest = [Math]::Max($sourceImage.Width, $sourceImage.Height)
     $scale = [Math]::Min([double]1, [double]$MaxSize / [double]$biggest)
     $width = [Math]::Max(1, [int]($sourceImage.Width * $scale))
@@ -36,6 +51,7 @@ function Save-Resized {
     $graphics.InterpolationMode = "HighQualityBicubic"
     $graphics.SmoothingMode = "HighQuality"
     $graphics.PixelOffsetMode = "HighQuality"
+    $graphics.Clear([System.Drawing.Color]::Black)
     $graphics.DrawImage($sourceImage, 0, 0, $width, $height)
     $graphics.Dispose()
 
@@ -56,9 +72,13 @@ if (Test-Path (Join-Path $raw "avatar.jpg")) {
 }
 
 # Gallery photos
-$photos = Get-ChildItem $raw -Filter "photo*.jpg" | Where-Object { $_.Length -gt 20000 }
+if ($PhotoSource) {
+  $photos = Get-ChildItem $PhotoSource -File | Where-Object { $_.Extension -match '^\.(jpe?g|png)$' -and $_.BaseName -match '^\d+$' }
+} else {
+  $photos = Get-ChildItem $raw -Filter "photo*.jpg" | Where-Object { $_.Length -gt 20000 }
+}
 foreach ($photo in $photos) {
-  $name = $photo.Name
+  if ($PhotoSource) { $name = "photo{0:D2}.jpg" -f [int]$photo.BaseName } else { $name = $photo.Name }
   $fullOut = Join-Path $img $name
   $thumbOut = Join-Path $thumbs $name
 
@@ -72,7 +92,7 @@ foreach ($photo in $photos) {
 }
 
 # Certificates
-$certs = Get-ChildItem $raw -Filter "cert_*.jpg" | Where-Object { $_.Length -gt 10000 }
+$certs = if (Test-Path $raw) { Get-ChildItem $raw -Filter "cert_*.jpg" | Where-Object { $_.Length -gt 10000 } } else { @() }
 foreach ($cert in $certs) {
   Save-Resized $cert.FullName (Join-Path $img $cert.Name) 1400 84 | Out-Null
   Write-Host "$($cert.Name) done"
