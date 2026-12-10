@@ -1,7 +1,7 @@
 # Mubasshir Ahin — Portfolio
 
-A personal portfolio for Mubasshir Ahin: CSE student, photographer, editor,
-speedcuber and former PUBG Mobile esports player.
+A personal portfolio for Mubasshir Ahin: CSE student, web developer,
+photographer and editor.
 
 Static HTML, CSS and vanilla JavaScript — no build step, no framework. Ready to
 drop on GitHub Pages, Netlify, Vercel or any static host.
@@ -109,6 +109,16 @@ old `photo*.jpg` files first if the new set is smaller.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/build-images.ps1 -PhotoSource "E:\PHOTOGRAPHY"
+```
+
+## CV
+
+The "Download CV" buttons serve `assets/Mubasshir_Ahin_CV.pdf`. Its source is
+`tools/cv/cv.html` (one A4 page). Edit the HTML, then rebuild the PDF with
+headless Edge or Chrome:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/build-cv.ps1
 ```
 
 ## Credits
