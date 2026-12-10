@@ -1105,6 +1105,12 @@ ul {
   transition: opacity 240ms var(--ease);
 }
 
+/* display: grid above would otherwise override the hidden attribute and leave
+   an invisible full-screen layer catching every click. */
+.lightbox[hidden] {
+  display: none;
+}
+
 .lightbox.is-open {
   opacity: 1;
 }
