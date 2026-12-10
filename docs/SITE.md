@@ -27,22 +27,27 @@ Then open <http://localhost:4173>.
 ├── story.js                   # GSAP engine: curtain, nine-tile plate, stacking work cards, tapes, cursor
 ├── assets/
 │   ├── gallery-data.js        # Photo manifest (number, width, height)
+│   ├── travel-data.js         # Travel log entries
+│   ├── bd-map.js              # 64-district Bangladesh map (generated)
+│   ├── world-map.js           # World countries map (generated)
 │   ├── img/projects/          # Project screenshots
 │   ├── vendor/                # GSAP, ScrollTrigger and Lenis (loaded by index.html)
 │   ├── img/
 │   │   ├── avatar.jpg         # Hero portrait
 │   │   ├── cert_*.jpg         # Certificate images
 │   │   ├── photoXX.jpg        # Full-size gallery photos (lightbox)
-│   │   └── thumbs/photoXX.jpg # Small gallery thumbnails
+│   │   ├── thumbs/photoXX.jpg # Small gallery thumbnails
+│   │   └── travel/            # Travel log photos (+ thumbs/)
 └── tools/
     ├── serve.js               # Local static server
-    └── build-images.ps1       # Resize raw photos + rebuild the manifest
+    ├── build-images.ps1       # Resize raw photos + rebuild the manifest
+    └── build-maps.js          # Rebuild bd-map.js / world-map.js from GeoJSON
 ```
 
 ## Pages
 
-- **`index.html`** — hero, about, projects, skills, certificates, photos and
-  contact form.
+- **`index.html`** — hero, about, projects, skills, certificates, photos, travel
+  log and contact form.
 - **`education.html`** — academic summary, timeline, CSE coursework and the
   certificate list.
 
@@ -86,6 +91,18 @@ The included `.nojekyll` file tells GitHub Pages to serve the assets as-is.
 - **Photos:** add new files to `assets/img/photoNN.jpg` and
   `assets/img/thumbs/photoNN.jpg`, then update `assets/gallery-data.js` (or run
   the image tool below). Keep the numbering contiguous.
+- **Travel log:** edit `TRAVEL_LOG` in `assets/travel-data.js` (newest first).
+  The counts, the list and both maps are built from it. A trip's `districts` light
+  up on the Bangladesh map (names as in `assets/bd-map.js`, e.g. `"Cox's Bazar"`);
+  its `country` lights up on the world map, which zooms to fit the visited
+  countries. Trip photos go in `assets/img/travel/` (about 1500 px) and
+  `assets/img/travel/thumbs/` (about 480 px), listed without `.jpg` in `photos`.
+- **Maps:** `assets/bd-map.js` and `assets/world-map.js` are generated from
+  [districts.geojson](https://github.com/nuhil/bangladesh-geocode/tree/master/geojson)
+  (MIT) and Natural Earth's
+  [ne_110m_admin_0_countries.geojson](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson)
+  (public domain): `node tools/build-maps.js bd <file>` or
+  `node tools/build-maps.js world <file>`.
 - **Certificates:** add the image to `assets/img/` and duplicate a
   `.cert-row` block in `index.html`.
 - **Contact form:** the form posts to FormSubmit. The first submission to a new
