@@ -915,7 +915,7 @@
     countUp();
   });
 
-  if (!reduced && heroName) {
+  if (!reduced && nameParts.length) {
     const out = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
     if (nameParts.length > 1) {
       gsap.to(nameParts[0], { xPercent: -14, ease: "none", scrollTrigger: out });
@@ -923,6 +923,9 @@
     } else {
       gsap.to(nameParts[0], { xPercent: -10, ease: "none", scrollTrigger: out });
     }
+  }
+
+  if (!reduced) {
     // on phones the copy sits right under the figure's path, so it only fades
     gsap.to(".hero__copy", {
       y: () => (window.innerWidth >= WIDE ? -80 : 0),
