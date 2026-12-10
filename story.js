@@ -537,11 +537,6 @@
   const plate = $("#plate");
   const tilesG = $("#stageTiles");
   const edges = $("#stageEdges");
-  const caption = $("#stageCaption");
-  const captionNo = $("#stageNo");
-  const captionLabel = $("#stageLabel");
-  const stageFile = $("#stageFile");
-  const plateScroll = $("#plateScroll");
   const heroSlot = $("#heroSlot");
   const hudCells = $$("#hud i");
   const hasStage = !!(stage && tilesG);
@@ -706,9 +701,7 @@
   const darkEl = $(".dark");
   const kick = { v: 0 };
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  let lastLabel = "";
   let lastKey = "";
-  let lastPct = -1;
 
   const rgbCache = {};
   const rgb = (col) =>
@@ -753,14 +746,6 @@
       raw = clamp01((y - (b.pos - len)) / len);
     }
     const m = easeInOut(raw);
-
-    // scroll readout inside the plate
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = Math.round(clamp01(y / Math.max(1, max)) * 100);
-    if (pct !== lastPct && plateScroll) {
-      lastPct = pct;
-      plateScroll.textContent = String(pct).padStart(3, "0");
-    }
 
     mouse.x += (mouse.tx - mouse.x) * 0.08;
     mouse.y += (mouse.ty - mouse.y) * 0.08;
@@ -828,15 +813,6 @@
     stage.style.transform = `translate(${(cx - size / 2).toFixed(1)}px, ${(cy - size / 2).toFixed(1)}px) scale(${(size / 400).toFixed(4)})`;
 
     plate.style.setProperty("--detail", detail.toFixed(3));
-    caption.style.opacity = (detail * (0.25 + 0.75 * Math.abs(1 - 2 * m)) * intro.p).toFixed(3);
-
-    const now = m < 0.5 ? a : b;
-    if (now.label !== lastLabel) {
-      lastLabel = now.label;
-      captionNo.textContent = now.no;
-      captionLabel.textContent = now.label;
-      if (stageFile) stageFile.textContent = now.shape + ".fig";
-    }
   }
 
   if (hasStage) {

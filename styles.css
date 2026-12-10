@@ -419,53 +419,12 @@ html:not(.js) .dock-index { display: none; }
   cursor: pointer;
 }
 
-.plate__hud {
-  position: absolute;
-  top: 10px;
-  left: 30px;
-  right: 30px;
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--mono);
-  font-size: 9.5px;
-  color: var(--mute);
-  opacity: var(--detail);
-}
-.plate__hud span { display: inline-flex; align-items: center; gap: 6px; }
-.plate__hud i { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); animation: blink 1.6s steps(2) infinite; }
-.plate__hud b { color: var(--ink); font-weight: 500; }
-@keyframes blink { 50% { opacity: 0.2; } }
-
 .plate__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .plate__edges line { stroke: var(--line-2); stroke-width: 3; stroke-linecap: round; }
 .plate__edges { opacity: 0; }
 
-.plate__caption {
-  position: absolute;
-  left: 30px;
-  right: 30px;
-  bottom: 22px;
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  font-family: var(--mono);
-  font-size: 12.5px;
-  color: var(--ink);
-  white-space: nowrap;
-  opacity: var(--detail);
-}
-.plate__no { color: var(--mute); }
-.plate__no b { color: var(--acc); font-weight: 500; }
-.plate__file { transition: color 0.4s; }
 .plate__edges line { transition: stroke 0.4s; }
-/* over the dark ending the labels turn light */
-.plate.is-dark .plate__caption,
-.plate.is-dark .plate__hud b { color: #d8dbd5; }
-.plate.is-dark .plate__no,
-.plate.is-dark .plate__hud,
-.plate.is-dark .plate__file { color: #6c726d; }
 .plate.is-dark .plate__edges line { stroke: #4b514c; }
-.plate__file { margin-left: auto; color: var(--mute); }
 
 /* ---------------------------------------------------------
    Chapter index under the plate
