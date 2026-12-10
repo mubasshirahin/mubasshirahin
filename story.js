@@ -656,6 +656,15 @@
           size: lerp(A.size, B.size, m) * (1 - lift * 0.06),
         };
       }
+      // hard edges: the figure belongs to its chapter. It never dips below the
+      // top of the next chapter that uses this side (it scrolls away with its
+      // own content instead), and a new figure never shows above the top of
+      // the chapter it belongs to.
+      const GAP = 28;
+      const switching = b !== a && b.switch;
+      const below = switching && m < 0.5 ? b.top : a.nextTop;
+      if (below != null) P.cy = Math.min(P.cy, below - y - GAP - P.size / 2);
+      if (switching && m >= 0.5) P.cy = Math.max(P.cy, b.top - y + GAP + P.size / 2);
       // at first it rides up with its hero slot, then takes over
       const span = Math.max(window.innerHeight * 0.3, H.cy - spot(stops[0].at, stops[0].scale, 0).cy);
       const k = easeInOut(clamp01(y / span));
@@ -688,9 +697,13 @@
 
     // a chapter's figure only starts changing once its heading is well on screen
     // (60% down) and finishes as the heading reaches the top quarter
+    // (side changes are decided by chapter order, not by the stop before)
+    let prevSide = 0;
     $$(".chapter[data-shape]").forEach((sec) => {
       const head = sec.querySelector(".eyebrow, h2") || sec;
-      list.push({ pos: docTop(head) - vh * 0.25, len: vh * 0.35, shape: sec.dataset.shape, no: numberOf(sec), label: sec.dataset.label, side: sideOf(sec), top: docTop(sec), chapter: true });
+      const flips = sideOf(sec) !== prevSide;
+      prevSide = sideOf(sec);
+      list.push({ pos: docTop(head) - vh * 0.25, len: vh * 0.35, shape: sec.dataset.shape, no: numberOf(sec), label: sec.dataset.label, side: sideOf(sec), top: docTop(sec), chapter: true, flips });
     });
 
     // a beat finishes forming as its element reaches the middle of the screen
@@ -713,17 +726,24 @@
       // screen: it starts as the new chapter's top edge comes in near the
       // bottom, the figure is gone by the middle, and it is back by the time
       // the edge is near the top
-      if (st.side !== stops[i - 1].side) {
+      if (st.flips) {
         st.pos = st.top - vh * 0.15;
         st.len = vh * 0.75;
         st.switch = true;
       }
     });
-    // a side change needs its whole window: drop any beat that lands inside it
+    // a side change needs its whole window and a moment of calm after it:
+    // drop any beat that lands inside that
     const switches = stops.filter((st) => st.switch);
     stops = stops
-      .filter((st, i) => i === 0 || st.chapter || !switches.some((w) => st.pos > w.pos - w.len && st.pos < w.pos))
+      .filter((st, i) => i === 0 || st.chapter || !switches.some((w) => st.pos > w.pos - w.len && st.pos < w.pos + vh * 0.25))
       .sort((a, b) => a.pos - b.pos);
+    // for each stop, the top of the next chapter that switches sides
+    let next = null;
+    for (let i = stops.length - 1; i >= 0; i--) {
+      stops[i].nextTop = next;
+      if (stops[i].switch) next = stops[i].top;
+    }
     lastKey = "";
   }
 
