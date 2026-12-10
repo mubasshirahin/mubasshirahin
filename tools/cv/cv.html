@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Mubasshir Ahin — CV</title>
+<!-- Source of assets/Mubasshir_Ahin_CV.pdf. Rebuild with tools/build-cv.ps1 -->
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 11mm 14mm 10mm;
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    font-size: 9.1pt;
+    line-height: 1.36;
+    color: #1d1d1b;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; padding-bottom: 4mm; border-bottom: 1.4pt solid #1d1d1b; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 25pt; letter-spacing: -0.3pt; line-height: 1.05; }
+  .role { margin-top: 1.6mm; font-size: 10.5pt; color: #8a4b12; font-weight: 600; }
+  .contact { list-style: none; text-align: right; font-size: 8.7pt; line-height: 1.6; color: #333; }
+
+  .summary { margin-top: 4mm; color: #333; }
+
+  section { margin-top: 3.8mm; }
+  h2 {
+    font-size: 8.4pt; font-weight: 700; letter-spacing: 1.4pt; text-transform: uppercase;
+    color: #8a4b12; padding-bottom: 1mm; margin-bottom: 2.2mm; border-bottom: 0.6pt solid #d8d2c8;
+  }
+
+  .entry + .entry { margin-top: 2mm; }
+  .entry__head { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; }
+  .entry__head h3 { font-size: 10pt; font-weight: 700; }
+  .entry__head h3 span { font-weight: 400; color: #555; }
+  .entry__date { font-size: 8.7pt; color: #555; white-space: nowrap; }
+  .entry__sub { color: #444; }
+  .entry__head h3 span.stack { font-size: 8.5pt; color: #8a4b12; margin-left: 2mm; }
+  ul.points { padding-left: 4.2mm; }
+  ul.points li { margin-top: 0.4mm; }
+  ul.points li::marker { color: #8a4b12; }
+
+  .grid { display: grid; grid-template-columns: 30mm 1fr; row-gap: 1mm; column-gap: 4mm; }
+  .grid dt { font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1.3fr; gap: 0 8mm; }
+  .plain { list-style: none; }
+  .plain li { display: flex; justify-content: space-between; gap: 4mm; }
+  .plain li span { color: #555; white-space: nowrap; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Mubasshir Ahin</h1>
+      <p class="role">CSE Student · Full-Stack Web Developer</p>
+    </div>
+    <ul class="contact">
+      <li>Dhaka, Bangladesh</li>
+      <li><a href="tel:+8801601601569">+880 1601 601569</a></li>
+      <li><a href="mailto:mubasshirahin@gmail.com">mubasshirahin@gmail.com</a></li>
+      <li><a href="https://github.com/mubasshirahin">github.com/mubasshirahin</a></li>
+      <li><a href="https://mubasshirahin.github.io/mubasshirahin/">mubasshirahin.github.io/mubasshirahin</a></li>
+    </ul>
+  </header>
+
+  <p class="summary">
+    CSE student at Ahsanullah University of Science and Technology (CGPA 3.63) who builds full-stack web apps end to end,
+    from database schema to deployed interface, with React, Node.js, Laravel and SQL. Solves algorithmic problems in C++
+    (550+ across online judges) and works as a street, portrait and travel photographer and photo editor.
+  </p>
+
+  <section>
+    <h2>Education</h2>
+    <div class="entry">
+      <div class="entry__head"><h3>BSc in CSE <span>· Ahsanullah University of Science and Technology, Dhaka · CGPA 3.63</span></h3><span class="entry__date">2024 – Present</span></div>
+    </div>
+    <div class="entry">
+      <div class="entry__head"><h3>HSC, Science <span>· Govt. City College, Chattogram · GPA 5.00</span></h3><span class="entry__date">2021</span></div>
+    </div>
+    <div class="entry">
+      <div class="entry__head"><h3>SSC, Science <span>· Halishahar Cantonment Public School and College · GPA 5.00</span></h3><span class="entry__date">2019</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Projects</h2>
+    <div class="entry">
+      <div class="entry__head"><h3>AUSTWise <span class="stack">React 19 · Node.js · PostgreSQL (Supabase) · Prisma · WebSockets · PWA</span></h3><span class="entry__date">2026 · <a href="https://austwise.vercel.app">austwise.vercel.app</a></span></div>
+      <ul class="points">
+        <li>Live campus app: routines, CGPA analytics, a past-paper question-bank analyzer and floor-by-floor campus maps.</li>
+        <li>Real-time chat, marketplace and gaming; role-based access for students, CRs, faculty, alumni and admins.</li>
+      </ul>
+    </div>
+    <div class="entry">
+      <div class="entry__head"><h3>To-Let Mama <span class="stack">React 19 · Three.js · Laravel 13 · MySQL · Docker</span></h3><span class="entry__date">2026</span></div>
+      <ul class="points">
+        <li>Verified rooms for bachelor students: university-email sign-up, rent comparison, viewing bookings, roommate matching.</li>
+        <li>Owner analytics dashboard and admin identity verification; containerised with Docker.</li>
+      </ul>
+    </div>
+    <div class="entry">
+      <div class="entry__head"><h3>WanderGuides <span class="stack">React 18 · Tailwind CSS · Socket.IO · Express · SQL Server</span></h3><span class="entry__date">2026</span></div>
+      <ul class="points">
+        <li>Book tour packages or post custom trips for guides to bid on, with real-time chat, reviews and guide verification.</li>
+        <li>Serializable database transactions prevent double-booking the same guide.</li>
+      </ul>
+    </div>
+    <div class="entry">
+      <div class="entry__head"><h3>EduConnect <span class="stack">React 19 · Vite · Express · MongoDB · JWT</span></h3><span class="entry__date">2026</span></div>
+      <ul class="points">
+        <li>Guardians post requests, tutors apply, and a match is confirmed after three demo classes; English and Bangla UI.</li>
+      </ul>
+    </div>
+    <div class="entry">
+      <div class="entry__head"><h3>Pixel Alchemist <span class="stack">C · C++ · iGraphics · OpenGL</span></h3><span class="entry__date">2025</span></div>
+      <ul class="points">
+        <li>AUST CSE 1200 project: a three-level puzzle game built on combining Fire, Water, Earth and Air.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Technical Skills</h2>
+    <dl class="grid">
+      <dt>Languages</dt><dd>C, C++, Java, Python, JavaScript, TypeScript, SQL</dd>
+      <dt>Frontend</dt><dd>React, Next.js, Tailwind CSS, Vite, Three.js, HTML, CSS</dd>
+      <dt>Backend</dt><dd>Node.js, Express, Laravel, Socket.IO, REST APIs, JWT authentication</dd>
+      <dt>Databases</dt><dd>PostgreSQL, MySQL, SQL Server, MongoDB, Supabase, Prisma</dd>
+      <dt>Tools</dt><dd>Git, GitHub, Docker, Vercel, Adobe Lightroom, Adobe Photoshop</dd>
+      <dt>Problem solving</dt><dd>550+ solved, mostly in C++: Codeforces 377 (rating 983, <a href="https://codeforces.com/profile/grumpyonion">grumpyonion</a>),
+        VJudge 55, LeetCode 54, CodeChef 40, AtCoder 24</dd>
+    </dl>
+  </section>
+
+  <section class="cols">
+    <div>
+      <h2>Relevant Coursework</h2>
+      <p>Data Structures and Algorithms, Object Oriented Programming, Database Systems, Operating Systems,
+        Computer Networks, Discrete Mathematics, Software Engineering, Digital Logic Design</p>
+    </div>
+    <div>
+      <h2>Certifications</h2>
+      <ul class="plain">
+        <li>Python Course · Programming Hero <span>2022</span></li>
+        <li>Mobile Photography · 10 Minute School <span>2022</span></li>
+        <li>Wedding Photography · 10 Minute School <span>2022</span></li>
+        <li>Professional Photography Business · Ghoori Learning <span>2022</span></li>
+        <li>Digital Photography Quiz · Taj Learning Academy <span>2022</span></li>
+        <li>Spoken English from Home · 10 Minute School <span>2021</span></li>
+        <li>Basic Photography Course · Ghoori Learning <span>2021</span></li>
+      </ul>
+    </div>
+  </section>
+</body>
+</html>
