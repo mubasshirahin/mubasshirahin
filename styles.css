@@ -634,6 +634,11 @@ html:not(.js) .dock-index { display: none; }
 @media (min-width: 960px) {
   .chapter { padding-left: var(--dock); }
   .chapter__inner { padding-right: 2vw; }
+  /* flipped chapters: content on the left, the figure takes the right column */
+  .chapter.is-flip { padding-left: var(--g); padding-right: var(--dock); }
+  .chapter.is-flip .chapter__inner { margin-left: auto; padding-right: 0; padding-left: 2vw; }
+  .chapter.is-flip::before { left: var(--g); right: var(--dock); transform-origin: 100% 50%; }
+  .dock-index.is-right { left: auto; right: var(--g); }
 }
 
 /* section divider: a hairline with the chapter number, drawn in on scroll */

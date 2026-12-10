@@ -606,11 +606,13 @@
       const dock = dockW();
       const top = nh + 28;
       const bottom = vh - 64;
-      // the empty left column the figure is free to wander in
+      // the empty column the figure is free to wander in: on the left, or on
+      // the right for flipped chapters, whose content moves over to the left
       const Z = { left: g, top, w: dock - g * 2, h: bottom - top };
+      const right = vw - dock + g;
       const size = Math.min(Z.w, Z.h * 0.6, 380);
       if (!H) H = { cx: Z.left + Z.w / 2, cy: Z.top + Z.h / 2, size };
-      return { wide, H, Z, size, nh };
+      return { wide, H, Z, right, size, nh };
     }
     const S = 40;
     const toggle = $("#navToggle");
@@ -625,17 +627,18 @@
     [0.15, 0.1], [0.85, 0.9], [0.2, 0.75], [0.8, 0.2], [0.5, 0.5],
     [0.1, 0.9], [0.9, 0.12], [0.3, 0.45], [0.75, 0.65],
   ];
-  function spot(at, scale) {
+  function spot(at, scale, side) {
     const { Z } = geo;
     const size = geo.size * scale;
-    return { cx: Z.left + size / 2 + at[0] * (Z.w - size), cy: Z.top + size / 2 + at[1] * (Z.h - size), size };
+    const left = side ? geo.right : Z.left;
+    return { cx: left + size / 2 + at[0] * (Z.w - size), cy: Z.top + size / 2 + at[1] * (Z.h - size), size };
   }
 
   function placeAt(y, a, b, m, t) {
     const { H } = geo;
     if (geo.wide) {
-      const A = spot(a.at, a.scale);
-      const B = spot(b.at, b.scale);
+      const A = spot(a.at, a.scale, a.side);
+      const B = spot(b.at, b.scale, b.side);
       // glide between spots on a slight curve, and breathe while idle
       const lift = Math.sin(m * Math.PI);
       const P = {
@@ -644,7 +647,7 @@
         size: lerp(A.size, B.size, m) * (1 - lift * 0.06),
       };
       // at first it rides up with its hero slot, then takes over
-      const span = Math.max(window.innerHeight * 0.3, H.cy - spot(stops[0].at, stops[0].scale).cy);
+      const span = Math.max(window.innerHeight * 0.3, H.cy - spot(stops[0].at, stops[0].scale, 0).cy);
       const k = easeInOut(clamp01(y / span));
       return { cx: lerp(H.cx, P.cx, k), cy: lerp(H.cy - y, P.cy, k), size: lerp(H.size, P.size, k) };
     }
@@ -667,22 +670,24 @@
         shape: (heroSlot && heroSlot.dataset.shape) || "prompt",
         no: "01",
         label: (heroSlot && heroSlot.dataset.label) || "Hello, world",
+        side: 0,
       },
     ];
+    const sideOf = (sec) => (sec && sec.classList.contains("is-flip") ? 1 : 0);
     const numberOf = (sec) => ((sec && sec.querySelector(".eyebrow")?.textContent.match(/\d+/)) || ["00"])[0];
 
     // a chapter's figure only starts changing once its heading is well on screen
     // (60% down) and finishes as the heading reaches the top quarter
     $$(".chapter[data-shape]").forEach((sec) => {
       const head = sec.querySelector(".eyebrow, h2") || sec;
-      list.push({ pos: docTop(head) - vh * 0.25, len: vh * 0.35, shape: sec.dataset.shape, no: numberOf(sec), label: sec.dataset.label });
+      list.push({ pos: docTop(head) - vh * 0.25, len: vh * 0.35, shape: sec.dataset.shape, no: numberOf(sec), label: sec.dataset.label, side: sideOf(sec) });
     });
 
     // a beat finishes forming as its element reaches the middle of the screen
     $$("[data-beat]").forEach((el) => {
       if (!SHAPES[el.dataset.beat]) return;
       const sec = el.closest(".chapter");
-      list.push({ pos: naturalTop(el) - vh * 0.55, len: vh * 0.32, shape: el.dataset.beat, no: el.dataset.no || numberOf(sec), label: el.dataset.label });
+      list.push({ pos: naturalTop(el) - vh * 0.55, len: vh * 0.32, shape: el.dataset.beat, no: el.dataset.no || numberOf(sec), label: el.dataset.label, side: sideOf(sec) });
     });
 
     stops = list.sort((a, b) => a.pos - b.pos);
@@ -1071,6 +1076,8 @@
       const sec = indexSecs[on];
       dockIndex.classList.toggle("is-on", window.scrollY > vh * 0.6);
       dockIndex.classList.toggle("is-dark", darkTop <= vh - 40);
+      // the index sits under the figure, so it changes sides with it
+      dockIndex.classList.toggle("is-right", !!(sec && sec.classList.contains("is-flip")));
     }
     if (on === activeOn) return;
     activeOn = on;
