@@ -641,11 +641,21 @@
       const B = spot(b.at, b.scale, b.side);
       // glide between spots on a slight curve, and breathe while idle
       const lift = Math.sin(m * Math.PI);
-      const P = {
-        cx: lerp(A.cx, B.cx, m) + lift * 18 * (B.cy > A.cy ? 1 : -1),
-        cy: lerp(A.cy, B.cy, m) + Math.sin(t * 0.9) * 6 * (1 - lift),
-        size: lerp(A.size, B.size, m) * (1 - lift * 0.06),
-      };
+      let P;
+      if (a.side !== b.side) {
+        // changing sides: never cross the content. Shrink away on the old
+        // side (gone a third of the way in, before the new heading reaches
+        // it), stay hidden, then grow back on the new side.
+        const S = m < 0.5 ? A : B;
+        const k = m < 0.5 ? 1 - m / 0.35 : (m - 0.65) / 0.35;
+        P = { cx: S.cx, cy: S.cy, size: S.size * easeInOut(clamp01(k)) };
+      } else {
+        P = {
+          cx: lerp(A.cx, B.cx, m) + lift * 18 * (B.cy > A.cy ? 1 : -1),
+          cy: lerp(A.cy, B.cy, m) + Math.sin(t * 0.9) * 6 * (1 - lift),
+          size: lerp(A.size, B.size, m) * (1 - lift * 0.06),
+        };
+      }
       // at first it rides up with its hero slot, then takes over
       const span = Math.max(window.innerHeight * 0.3, H.cy - spot(stops[0].at, stops[0].scale, 0).cy);
       const k = easeInOut(clamp01(y / span));
@@ -680,7 +690,7 @@
     // (60% down) and finishes as the heading reaches the top quarter
     $$(".chapter[data-shape]").forEach((sec) => {
       const head = sec.querySelector(".eyebrow, h2") || sec;
-      list.push({ pos: docTop(head) - vh * 0.25, len: vh * 0.35, shape: sec.dataset.shape, no: numberOf(sec), label: sec.dataset.label, side: sideOf(sec) });
+      list.push({ pos: docTop(head) - vh * 0.25, len: vh * 0.35, shape: sec.dataset.shape, no: numberOf(sec), label: sec.dataset.label, side: sideOf(sec), top: docTop(sec), chapter: true });
     });
 
     // a beat finishes forming as its element reaches the middle of the screen
@@ -695,7 +705,25 @@
     stops.forEach((st, i) => {
       st.at = i === 0 ? [0.5, 0.5] : PATH[(i - 1) % PATH.length];
       st.scale = i === 0 ? 1 : st.len > vh * 0.33 ? 1 : 0.86; // beats sit a little smaller
+      if (!geo.wide || i === 0 || !st.chapter) return;
+      // a chapter's figure sits in the middle band, clear of the content
+      // still leaving at the top and arriving at the bottom
+      st.at = [st.at[0], 0.2 + st.at[1] * 0.35];
+      // a side change happens while the gap between two chapters crosses the
+      // screen: it starts as the new chapter's top edge comes in near the
+      // bottom, the figure is gone by the middle, and it is back by the time
+      // the edge is near the top
+      if (st.side !== stops[i - 1].side) {
+        st.pos = st.top - vh * 0.15;
+        st.len = vh * 0.75;
+        st.switch = true;
+      }
     });
+    // a side change needs its whole window: drop any beat that lands inside it
+    const switches = stops.filter((st) => st.switch);
+    stops = stops
+      .filter((st, i) => i === 0 || st.chapter || !switches.some((w) => st.pos > w.pos - w.len && st.pos < w.pos))
+      .sort((a, b) => a.pos - b.pos);
     lastKey = "";
   }
 
@@ -749,7 +777,7 @@
     const b = stops[i + 1] || a;
     let raw = 0;
     if (b !== a && y > a.pos) {
-      const len = Math.max(1, Math.min(b.len, (b.pos - a.pos) * 0.8));
+      const len = Math.max(1, b.switch ? Math.min(b.len, b.pos - a.pos) : Math.min(b.len, (b.pos - a.pos) * 0.8));
       raw = clamp01((y - (b.pos - len)) / len);
     }
     const m = easeInOut(raw);
