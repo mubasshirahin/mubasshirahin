@@ -1,25 +1,35 @@
 /* Mubasshir Ahin — scroll story
-   Nine cube tiles rebuild themselves into a new figure for every chapter.
+   Nine tiles on a dark plate rebuild themselves into a new figure for every
+   chapter. Also runs the curtain, hero, stacking cards, tapes and the cursor.
    Needs gsap, ScrollTrigger and (optionally) Lenis. */
 (() => {
   "use strict";
-  if (!window.gsap || !window.ScrollTrigger) return;
-  gsap.registerPlugin(ScrollTrigger);
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const curtainEl = $("#curtain");
+
+  if (!window.gsap || !window.ScrollTrigger) {
+    if (curtainEl) curtainEl.classList.add("is-done");
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+  // start at the top on reload so the intro plays from the prompt
+  if ("scrollRestoration" in history && !location.hash) history.scrollRestoration = "manual";
+
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const WIDE = 960;
 
   /* ---------------------------------------------------------
      Smooth scroll
      --------------------------------------------------------- */
   let lenis = null;
   if (!reduced && window.Lenis) {
-    lenis = new Lenis({ lerp: 0.12, smoothWheel: true, wheelMultiplier: 1.1, touchMultiplier: 1.4 });
+    lenis = new Lenis({ lerp: 0.11, smoothWheel: true, wheelMultiplier: 1, touchMultiplier: 1.4 });
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -32,13 +42,11 @@
       const target = $(id);
       if (!target) return;
       e.preventDefault();
-      const offset = id === "#projects" || id === "#home" || id === "#overview" ? 0 : -24;
-      if (lenis) lenis.scrollTo(target, { offset, duration: 1.4 });
+      if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.4 });
       else target.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
     });
   });
 
-  // pause smooth scroll while the lightbox is open
   const lightbox = $("#lightbox");
   if (lightbox && lenis) {
     new MutationObserver(() => (lightbox.hidden ? lenis.start() : lenis.stop())).observe(lightbox, {
@@ -48,20 +56,109 @@
   }
 
   /* ---------------------------------------------------------
+     Curtain: nine panels open the page, and close it when you
+     leave for the other page
+     --------------------------------------------------------- */
+  const curtainCells = curtainEl ? $$(".curtain__grid i", curtainEl) : [];
+  const curtainCount = $("#curtainCount");
+  const curtainMeta = curtainEl ? $(".curtain__meta", curtainEl) : null;
+  const introQueue = [];
+  const onIntro = (fn) => introQueue.push(fn);
+
+  function openCurtain() {
+    const run = () => introQueue.splice(0).forEach((fn) => fn());
+    if (!curtainEl || reduced) {
+      if (curtainEl) curtainEl.classList.add("is-done");
+      run();
+      return;
+    }
+    const first = !sessionStorage.getItem("ma-seen");
+    sessionStorage.setItem("ma-seen", "1");
+    const counter = { v: 0 };
+    const tl = gsap.timeline();
+    tl.to(counter, {
+      v: 100,
+      duration: first ? 1.1 : 0.35,
+      ease: "power2.inOut",
+      onUpdate: () => curtainCount && (curtainCount.textContent = String(Math.round(counter.v)).padStart(3, "0")),
+    })
+      .to(curtainMeta, { opacity: 0, duration: 0.25 })
+      .to(curtainCells, {
+        scaleY: 0,
+        transformOrigin: (k) => (Math.floor(k / 3) % 2 ? "50% 100%" : "50% 0%"),
+        duration: 0.75,
+        ease: "power3.inOut",
+        stagger: { grid: [3, 3], from: "center", amount: 0.3 },
+        onStart: () => setTimeout(run, 180),
+      }, "<0.05")
+      .add(() => curtainEl.classList.add("is-done"));
+  }
+
+  function closeCurtain(href) {
+    if (!curtainEl || reduced) {
+      window.location.href = href;
+      return;
+    }
+    curtainEl.classList.remove("is-done");
+    gsap.set(curtainMeta, { opacity: 0 });
+    gsap.fromTo(
+      curtainCells,
+      { scaleY: 0, transformOrigin: (k) => (Math.floor(k / 3) % 2 ? "50% 0%" : "50% 100%") },
+      {
+        scaleY: 1,
+        duration: 0.55,
+        ease: "power3.inOut",
+        stagger: { grid: [3, 3], from: "edges", amount: 0.25 },
+        onComplete: () => (window.location.href = href),
+      }
+    );
+  }
+
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank") return;
+    const url = new URL(a.href, window.location.href);
+    if (url.origin !== window.location.origin || !/\.html$/.test(url.pathname)) return;
+    if (url.pathname === window.location.pathname) return;
+    e.preventDefault();
+    closeCurtain(a.href);
+  });
+
+  // coming back through the history: the page may still have the curtain down
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted && curtainEl) {
+      gsap.set(curtainCells, { scaleY: 0 });
+      curtainEl.classList.add("is-done");
+    }
+  });
+
+  /* ---------------------------------------------------------
      The figure: shapes
      Each shape is nine tiles: x, y (centre), w, h, r (radius),
      rot (deg), fill, o (opacity) in a 400 × 400 box.
      --------------------------------------------------------- */
-  const INK = "#ece8e0";
-  const MUT = "#75726b";
-  const SUR = "#2b2b28";
-  const BG = "#0f0f0e";
-  const ACC = "#e8a04a";
-  const ACC2 = "#c4813a";
-  const PAPER = "#cfcac1";
-  const LETTER = "#f4f1ea";
-  const RED = "#cf5741";
-  const C = { W: "#e9e6df", Y: "#e6c34a", R: "#cf5741", O: "#e0873a", B: "#4572b8", G: "#52a066" };
+  const INK = "#eceee8";
+  const MUT = "#6c726d";
+  const SUR = "#2a2e2b";
+  const BG = "#121412";
+  const ACC = "#ff5a1f";
+  const ACC2 = "#c8441a";
+  const PAPER = "#c9cdc6";
+  const LETTER = "#f7f8f4";
+  const RED = "#e5484d";
+  const FLAME = "#ffc46b";
+  // shapes are drawn for a dark ground; on the light page the same tiles are
+  // re-inked so the figure reads without a plate behind it
+  const ON_LIGHT = {
+    [INK]: "#121412",
+    [MUT]: "#9aa09a",
+    [SUR]: "#c9cdc5",
+    [BG]: "#eceee9",
+    [PAPER]: "#6e746f",
+    [LETTER]: "#353a36",
+    [FLAME]: "#ff9a3d",
+  };
+  const C = { W: "#eceee8", Y: "#f2c94c", R: "#e5484d", O: "#ff8a3d", B: "#3f7bf0", G: "#3dbb78" };
 
   const t = (x, y, w, h, r = 0, rot = 0, fill = INK, o = 1) => ({ x, y, w, h, r, rot, fill, o });
   const c = (x, y, d, fill) => t(x, y, d, d, d / 2, 0, fill);
@@ -82,14 +179,40 @@
     return tiles;
   };
 
+  // a clock that tells the real time in Dhaka
+  const hand = (deg, len, w, fill) => {
+    const a = (deg * Math.PI) / 180;
+    return t(200 + Math.sin(a) * len * 0.42, 200 - Math.cos(a) * len * 0.42, w, len, w / 2, deg, fill);
+  };
+  const clock = () => {
+    let h = 10;
+    let m = 10;
+    try {
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "numeric", minute: "numeric", hour12: false }).formatToParts(new Date());
+      h = Number(parts.find((p) => p.type === "hour").value);
+      m = Number(parts.find((p) => p.type === "minute").value);
+    } catch (e) { /* keep 10:10 */ }
+    return [
+      t(200, 64, 60, 20, 10, 0, MUT),
+      c(200, 205, 260, INK),
+      t(200, 100, 8, 24, 4, 0, SUR),
+      t(200, 310, 8, 24, 4, 0, SUR),
+      t(95, 205, 24, 8, 4, 0, SUR),
+      t(305, 205, 24, 8, 4, 0, SUR),
+      { ...hand(((h % 12) + m / 60) * 30, 64, 14, BG), y: 200 - Math.cos((((h % 12) + m / 60) * 30 * Math.PI) / 180) * 64 * 0.42 + 5 },
+      { ...hand(m * 6, 96, 8, ACC), y: 200 - Math.cos((m * 6 * Math.PI) / 180) * 96 * 0.42 + 5 },
+      c(200, 205, 20, ACC),
+    ];
+  };
+
   const SHAPES = {
     // >_  a prompt waiting for input
     prompt: {
       tiles: [
-        ...Array.from({ length: 6 }, (_, i) => t(116 + i * 28, 320, 10, 10, 2, 0, MUT)),
-        t(150, 170, 112, 22, 11, 36.87, INK),
-        t(150, 230, 112, 22, 11, -36.87, INK),
-        t(265, 255, 90, 22, 4, 0, ACC),
+        ...Array.from({ length: 6 }, (_, i) => t(130 + i * 28, 320, 10, 10, 2, 0, MUT)),
+        t(160, 170, 112, 22, 11, 36.87, INK),
+        t(160, 230, 112, 22, 11, -36.87, INK),
+        t(275, 255, 90, 22, 4, 0, ACC),
       ],
     },
     camera: {
@@ -103,6 +226,20 @@
         c(214, 208, 14, INK),
         t(292, 128, 40, 14, 6, 0, ACC),
         z(200, 222),
+      ],
+    },
+    // a rocket for the work chapter
+    rocket: {
+      tiles: [
+        t(150, 262, 34, 84, 12, -18, ACC),
+        t(250, 262, 34, 84, 12, 18, ACC),
+        t(200, 318, 40, 62, 20, 0, ACC),
+        t(200, 312, 18, 34, 9, 0, FLAME),
+        t(200, 196, 96, 196, 48, 0, INK),
+        c(200, 168, 48, SUR),
+        c(208, 160, 12, INK),
+        c(312, 96, 10, MUT),
+        c(92, 150, 8, MUT),
       ],
     },
     house: {
@@ -142,32 +279,6 @@
         t(260, 160, 84, 8, 4, 5, MUT),
         t(258, 186, 70, 8, 4, 5, MUT),
         t(272, 306, 14, 44, 3, 0, ACC),
-      ],
-    },
-    coins: {
-      tiles: [
-        t(168, 292, 128, 28, 14, 0, ACC2),
-        t(172, 266, 128, 28, 14, 0, ACC),
-        t(166, 240, 128, 28, 14, 0, ACC2),
-        t(170, 214, 128, 28, 14, 0, ACC),
-        c(272, 168, 46, ACC),
-        c(306, 104, 38, ACC2),
-        c(330, 54, 30, ACC),
-        t(272, 210, 4, 22, 2, 0, MUT),
-        t(306, 138, 4, 16, 2, 0, MUT),
-      ],
-    },
-    card: {
-      tiles: [
-        t(220, 182, 236, 148, 14, -10, MUT),
-        t(192, 218, 236, 148, 14, 0, INK),
-        t(124, 210, 38, 30, 6, 0, ACC),
-        t(118, 258, 34, 8, 4, 0, MUT),
-        t(162, 258, 34, 8, 4, 0, MUT),
-        t(206, 258, 34, 8, 4, 0, MUT),
-        t(250, 258, 34, 8, 4, 0, MUT),
-        c(282, 172, 34, C.G),
-        t(136, 168, 70, 10, 5, 0, SUR),
       ],
     },
     heart: {
@@ -212,7 +323,6 @@
       ],
     },
     aperture: { tiles: aperture() },
-    // education: mortarboard over a rolled diploma
     cap: {
       tiles: [
         t(200, 204, 156, 76, 14, 0, INK),
@@ -226,7 +336,6 @@
         c(86, 96, 10, MUT),
       ],
     },
-    // SSC, HSC, BSc: three steps up
     steps: {
       tiles: [
         t(120, 290, 78, 60, 8, 0, MUT),
@@ -240,7 +349,6 @@
         c(240, 150, 8, MUT),
       ],
     },
-    // a processor: pin strips under the package
     chip: {
       tiles: [
         t(200, 168, 250, 12, 6, 0, MUT),
@@ -254,7 +362,6 @@
         z(200, 200),
       ],
     },
-    // </> for the programming card
     code: {
       tiles: [
         t(120, 170, 96, 22, 11, -36.87, INK),
@@ -268,7 +375,6 @@
         z(200, 200),
       ],
     },
-    // a browser window
     browser: {
       tiles: [
         t(200, 205, 280, 210, 16, 0, SUR),
@@ -282,7 +388,6 @@
         t(132, 258, 64, 22, 11, 0, ACC),
       ],
     },
-    // a stack of database servers
     database: {
       tiles: [
         t(200, 130, 200, 70, 30, 0, INK),
@@ -296,7 +401,6 @@
         c(262, 290, 14, ACC),
       ],
     },
-    // a controller for the esports line
     gamepad: {
       tiles: [
         c(120, 245, 96, INK),
@@ -310,7 +414,6 @@
         c(262, 238, 22, C.G),
       ],
     },
-    // a chat bubble, someone is typing
     chat: {
       tiles: [
         t(130, 258, 44, 44, 6, 45, INK),
@@ -324,7 +427,6 @@
         z(200, 180),
       ],
     },
-    // bar chart of judges, Codeforces in front
     bars: {
       tiles: [
         t(200, 320, 280, 6, 3, 0, MUT),
@@ -338,7 +440,6 @@
         c(326, 76, 8, MUT),
       ],
     },
-    // a ladybug: it's not a bug, it's a feature
     bug: {
       tiles: [
         t(176, 92, 4, 44, 2, -30, INK),
@@ -352,7 +453,6 @@
         c(250, 258, 26, BG),
       ],
     },
-    // a medal for the GPA line
     medal: {
       tiles: [
         t(176, 112, 34, 112, 4, -18, C.B),
@@ -366,7 +466,6 @@
         c(306, 150, 10, INK),
       ],
     },
-    // signal bars, the last two never quite light up
     signal: {
       tiles: [
         t(130, 275, 36, 50, 6, 0, INK),
@@ -380,6 +479,7 @@
         z(205, 250),
       ],
     },
+    clock: { tiles: clock() },
     envelope: {
       tiles: [
         t(200, 160, 170, 170, 10, 45, PAPER),
@@ -420,149 +520,206 @@
      The figure: DOM
      --------------------------------------------------------- */
   const stage = $("#stage");
+  const plate = $("#plate");
   const tilesG = $("#stageTiles");
   const edges = $("#stageEdges");
-  const backdrop = $("#stageBackdrop");
   const caption = $("#stageCaption");
   const captionNo = $("#stageNo");
   const captionLabel = $("#stageLabel");
-  const heroSlot = $("#heroSlot");
-  const projNo = $("#projNo");
   const stageFile = $("#stageFile");
+  const plateScroll = $("#plateScroll");
+  const heroSlot = $("#heroSlot");
   const hudCells = $$("#hud i");
-  if (!stage || !tilesG) return;
+  const hasStage = !!(stage && tilesG);
 
   const NS = "http://www.w3.org/2000/svg";
-  const rects = Array.from({ length: 9 }, () => {
-    const r = document.createElementNS(NS, "rect");
-    tilesG.appendChild(r);
-    return r;
-  });
+  const rects = hasStage
+    ? Array.from({ length: 9 }, () => {
+        const r = document.createElementNS(NS, "rect");
+        tilesG.appendChild(r);
+        return r;
+      })
+    : [];
+
+  // the clock keeps time while the page is open
+  setInterval(() => {
+    SHAPES.clock.tiles = clock();
+    lastKey = "";
+  }, 30000);
 
   /* ---------------------------------------------------------
      Stops: where each figure is fully formed, in scroll pixels
      --------------------------------------------------------- */
   let stops = [];
-  // the projects track moves faster than the scroll so the pin does not drag
-  const PIN_SPEED = 0.6;
-  let pinST = null;
   const docTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+  const navH = () => ($("#nav") ? $("#nav").offsetHeight : 64);
+  // --dock is a clamp(), so read it back through an element
+  const dockProbe = document.createElement("div");
+  dockProbe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;height:0;width:var(--dock)";
+  document.body.appendChild(dockProbe);
+  const dockW = () => dockProbe.offsetWidth;
 
-  function placeFor(kind) {
+  // sticky cards move while stuck, so measure them from where they sit in the flow
+  function naturalTop(el) {
+    const card = el.closest(".card");
+    if (!card) return docTop(el);
+    const list = card.parentElement;
+    const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+    let y = docTop(list);
+    for (const sib of list.children) {
+      if (sib === card) break;
+      y += sib.offsetHeight + gap;
+    }
+    return y;
+  }
+
+  /* The figure only travels through empty space:
+     - wide screens: it rides up with its hero slot, then holds in the left
+       column, which no content ever uses;
+     - phones: it shrinks inside the part of its slot still on screen, then
+       slides up into the blank middle of the nav bar. */
+  let geo = null;
+  function measure() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const mobile = vw < 900;
-
-    if (kind === "hero" && heroSlot) {
+    const y = window.scrollY;
+    const wide = vw >= WIDE;
+    const g = Math.max(20, Math.min(40, vw * 0.03));
+    const nh = navH();
+    let H = null;
+    if (heroSlot) {
       const r = heroSlot.getBoundingClientRect();
-      const top = r.top + window.scrollY;
-      const size = mobile ? Math.min(r.width * 0.78, r.height * 0.86) : Math.min(r.width, r.height) * 0.86;
-      return { cx: r.left + r.width / 2, cy: top + r.height / 2, size };
+      const size = Math.min(r.width, r.height);
+      const cy = r.top + y + r.height / 2;
+      H = { cx: r.left + r.width / 2, cy, bottom: cy + size / 2, size };
     }
-    if (mobile) return { cx: vw - 48, cy: vh - 48, size: 60 };
-    if (kind === "left") {
-      const intro = $(".projects-pin__intro");
-      const r = intro.getBoundingClientRect();
-      return { cx: r.left + r.width / 2, cy: vh * 0.66, size: Math.min(vw * 0.24, vh * 0.4, 360) };
+    if (wide) {
+      const dock = dockW();
+      const top = nh + 28;
+      const bottom = vh - 64;
+      // the empty left column the figure is free to wander in
+      const Z = { left: g, top, w: dock - g * 2, h: bottom - top };
+      const size = Math.min(Z.w, Z.h * 0.6, 380);
+      if (!H) H = { cx: Z.left + Z.w / 2, cy: Z.top + Z.h / 2, size };
+      return { wide, H, Z, size, nh };
     }
-    if (kind === "corner") return { cx: vw - 96, cy: vh - 96, size: 120 };
-    return { cx: vw * 0.74, cy: vh * 0.52, size: Math.min(vw * 0.34, vh * 0.58, 500) };
+    const S = 40;
+    const toggle = $("#navToggle");
+    const tr = toggle && toggle.offsetParent ? toggle.getBoundingClientRect() : null;
+    const T = { cx: tr ? tr.left - 14 - S / 2 : vw - g - 70, cy: nh / 2, size: S };
+    if (!H) H = { cx: T.cx, cy: nh + 40, bottom: nh + 60, size: S };
+    return { wide, H, T, nh };
+  }
+
+  // where in the column each figure settles, as fractions of the free space
+  const PATH = [
+    [0.15, 0.1], [0.85, 0.9], [0.2, 0.75], [0.8, 0.2], [0.5, 0.5],
+    [0.1, 0.9], [0.9, 0.12], [0.3, 0.45], [0.75, 0.65],
+  ];
+  function spot(at, scale) {
+    const { Z } = geo;
+    const size = geo.size * scale;
+    return { cx: Z.left + size / 2 + at[0] * (Z.w - size), cy: Z.top + size / 2 + at[1] * (Z.h - size), size };
+  }
+
+  function placeAt(y, a, b, m, t) {
+    const { H } = geo;
+    if (geo.wide) {
+      const A = spot(a.at, a.scale);
+      const B = spot(b.at, b.scale);
+      // glide between spots on a slight curve, and breathe while idle
+      const lift = Math.sin(m * Math.PI);
+      const P = {
+        cx: lerp(A.cx, B.cx, m) + lift * 18 * (B.cy > A.cy ? 1 : -1),
+        cy: lerp(A.cy, B.cy, m) + Math.sin(t * 0.9) * 6 * (1 - lift),
+        size: lerp(A.size, B.size, m) * (1 - lift * 0.06),
+      };
+      // at first it rides up with its hero slot, then takes over
+      const span = Math.max(window.innerHeight * 0.3, H.cy - spot(stops[0].at, stops[0].scale).cy);
+      const k = easeInOut(clamp01(y / span));
+      return { cx: lerp(H.cx, P.cx, k), cy: lerp(H.cy - y, P.cy, k), size: lerp(H.size, P.size, k) };
+    }
+    const { T, nh } = geo;
+    const bottom = H.bottom - y; // the slot's lower edge on screen
+    const size = Math.max(T.size, Math.min(H.size, bottom - nh));
+    const k = H.size > T.size ? (H.size - size) / (H.size - T.size) : 1;
+    const cy = size > T.size ? bottom - size / 2 : Math.max(T.cy, bottom - T.size / 2);
+    return { cx: lerp(H.cx, T.cx, easeInOut(k)), cy, size };
   }
 
   function buildStops() {
+    if (!hasStage) return;
     const vh = window.innerHeight;
-    const vw = window.innerWidth;
+    geo = measure();
     const list = [
       {
         pos: 0,
+        len: 0,
         shape: (heroSlot && heroSlot.dataset.shape) || "prompt",
-        place: placeFor("hero"),
         no: "01",
         label: (heroSlot && heroSlot.dataset.label) || "Hello, world",
       },
     ];
+    const numberOf = (sec) => ((sec && sec.querySelector(".eyebrow")?.textContent.match(/\d+/)) || ["00"])[0];
 
+    // a chapter's figure finishes forming as its heading reaches the upper third
     $$(".chapter[data-shape]").forEach((sec) => {
-      list.push({
-        pos: docTop(sec) - vh * 0.3,
-        shape: sec.dataset.shape,
-        place: placeFor(sec.dataset.place || "right"),
-        no: (sec.querySelector(".eyebrow")?.textContent.match(/\d+/) || ["00"])[0],
-        label: sec.dataset.label,
-      });
+      list.push({ pos: docTop(sec) - vh * 0.35, len: vh * 0.4, shape: sec.dataset.shape, no: numberOf(sec), label: sec.dataset.label });
     });
 
-    // beats: smaller moments inside a chapter that get a figure of their own
+    // a beat finishes forming as its element reaches the middle of the screen
     $$("[data-beat]").forEach((el) => {
       if (!SHAPES[el.dataset.beat]) return;
       const sec = el.closest(".chapter");
-      list.push({
-        pos: docTop(el) - vh * 0.5,
-        shape: el.dataset.beat,
-        place: placeFor(el.dataset.place || (sec && sec.dataset.place) || "right"),
-        no: el.dataset.no || ((sec && sec.querySelector(".eyebrow")?.textContent.match(/\d+/)) || ["00"])[0],
-        label: el.dataset.label,
-      });
+      list.push({ pos: naturalTop(el) - vh * 0.55, len: vh * 0.32, shape: el.dataset.beat, no: el.dataset.no || numberOf(sec), label: el.dataset.label });
     });
 
-    const track = $("#ptrack");
-    const panels = $$(".panel[data-shape]");
-    if (pinST && track) {
-      const x = gsap.getProperty(track, "x");
-      const total = pinST.end - pinST.start;
-      panels.forEach((p, j) => {
-        const shift = p.getBoundingClientRect().left - x - vw * 0.44;
-        list.push({
-          pos: pinST.start + Math.min(total, Math.max(0, shift * PIN_SPEED)),
-          shape: p.dataset.shape,
-          place: placeFor("left"),
-          no: "03",
-          label: p.dataset.label,
-          panel: j,
-        });
-      });
-    } else {
-      panels.forEach((p, j) => {
-        list.push({ pos: docTop(p) - vh * 0.4, shape: p.dataset.shape, place: placeFor("right"), no: "03", label: p.dataset.label, panel: j });
-      });
-    }
-
     stops = list.sort((a, b) => a.pos - b.pos);
-    lastKey = "";
     stops[0].pos = Math.min(0, stops[0].pos);
+    stops.forEach((st, i) => {
+      st.at = i === 0 ? [0.5, 0.5] : PATH[(i - 1) % PATH.length];
+      st.scale = i === 0 ? 1 : st.len > vh * 0.35 ? 1 : 0.86; // beats sit a little smaller
+    });
+    lastKey = "";
   }
 
   /* ---------------------------------------------------------
      Render loop
      --------------------------------------------------------- */
   const intro = { p: reduced ? 1 : 0 };
+  const tone = { d: 0 }; // 0 = light page, 1 = dark ground
+  let toneTarget = 0;
+  const darkEl = $(".dark");
+  const kick = { v: 0 };
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   let lastLabel = "";
-  let lastPanel = -1;
   let lastKey = "";
+  let lastPct = -1;
 
-  // cheap hex colour mix, cached per colour
   const rgbCache = {};
-  const rgb = (hex) =>
-    rgbCache[hex] || (rgbCache[hex] = [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16)));
-  const mix = (h1, h2, t) => {
+  const rgb = (col) =>
+    col[0] !== "#"
+      ? col.match(/\d+/g).slice(0, 3).map(Number)
+      : rgbCache[col] || (rgbCache[col] = [1, 3, 5].map((n) => parseInt(col.slice(n, n + 2), 16)));
+  const mix = (h1, h2, k) => {
     if (h1 === h2) return h1;
     const a = rgb(h1);
     const b = rgb(h2);
-    return `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)},${Math.round(a[1] + (b[1] - a[1]) * t)},${Math.round(a[2] + (b[2] - a[2]) * t)})`;
+    return `rgb(${Math.round(a[0] + (b[0] - a[0]) * k)},${Math.round(a[1] + (b[1] - a[1]) * k)},${Math.round(a[2] + (b[2] - a[2]) * k)})`;
   };
 
   if (finePointer && !reduced) {
     window.addEventListener(
       "pointermove",
       (e) => {
-        mouse.tx = (e.clientX / window.innerWidth - 0.5) * 18;
-        mouse.ty = (e.clientY / window.innerHeight - 0.5) * 18;
+        mouse.tx = (e.clientX / window.innerWidth - 0.5) * 14;
+        mouse.ty = (e.clientY / window.innerHeight - 0.5) * 14;
       },
       { passive: true }
     );
   }
 
+  const LAG = [0.24, 0.12, 0.24, 0.12, 0, 0.12, 0.24, 0.12, 0.24];
   function render() {
     if (!stops.length) return;
     const y = window.scrollY;
@@ -576,37 +733,64 @@
     }
     const a = stops[i];
     const b = stops[i + 1] || a;
-    let m = 0;
-    // hold the current figure while its chapter is read; rebuild as the next one arrives
+    let raw = 0;
     if (b !== a && y > a.pos) {
-      const len = Math.min(window.innerHeight * 0.6, (b.pos - a.pos) * 0.8);
-      m = easeInOut(clamp01((y - (b.pos - len)) / len));
+      const len = Math.max(1, Math.min(b.len, (b.pos - a.pos) * 0.8));
+      raw = clamp01((y - (b.pos - len)) / len);
+    }
+    const m = easeInOut(raw);
+
+    // scroll readout inside the plate
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = Math.round(clamp01(y / Math.max(1, max)) * 100);
+    if (pct !== lastPct && plateScroll) {
+      lastPct = pct;
+      plateScroll.textContent = String(pct).padStart(3, "0");
     }
 
-    // follow the pointer, then bail out early if nothing on screen would change
     mouse.x += (mouse.tx - mouse.x) * 0.08;
     mouse.y += (mouse.ty - mouse.y) * 0.08;
     const mx = Math.round(mouse.x * 2) / 2;
     const my = Math.round(mouse.y * 2) / 2;
-    const key = i + "|" + m.toFixed(4) + "|" + intro.p.toFixed(3) + "|" + mx + "|" + my;
+    // where is the figure going to sit, and on what
+    const at = placeAt(y, a, b, m, reduced ? 0 : performance.now() / 1000);
+    const size = at.size;
+    const cx = at.cx + (geo.wide ? mx : 0);
+    const cy = at.cy + (geo.wide ? my : 0);
+    const detail = clamp01((size - 160) / 100);
+    const darkTop = darkEl ? darkEl.getBoundingClientRect().top : Infinity;
+    const want = darkTop <= (geo.wide ? cy : geo.nh) ? 1 : 0;
+    if (want !== toneTarget) {
+      toneTarget = want;
+      plate.classList.toggle("is-dark", !!want);
+      if (reduced) tone.d = want;
+      else gsap.to(tone, { d: want, duration: 0.5, ease: "power2.out", overwrite: true });
+    }
+
+    const key = i + "|" + raw.toFixed(4) + "|" + intro.p.toFixed(3) + "|" + kick.v.toFixed(3) + "|" + tone.d.toFixed(3) + "|" + cx.toFixed(1) + "|" + cy.toFixed(1) + "|" + size.toFixed(1);
     if (key === lastKey) return;
-    const tilesDirty = key.split("|").slice(0, 3).join("|") !== lastKey.split("|").slice(0, 3).join("|");
+    const tilesDirty = key.split("|").slice(0, 5).join("|") !== lastKey.split("|").slice(0, 5).join("|");
+    const ink = (hex) => (tone.d >= 1 ? hex : mix(ON_LIGHT[hex] || hex, hex, tone.d));
     lastKey = key;
 
     const A = SHAPES[a.shape];
     const B = SHAPES[b.shape];
-    const bump = Math.sin(m * Math.PI);
     const scatter = 1 - intro.p;
 
     for (let k = 0; tilesDirty && k < 9; k++) {
       const p = A.tiles[k];
       const q = B.tiles[k];
       const s = seeds[k];
+      // tiles set off one after another, centre first, corners last
+      const m = easeInOut(clamp01((raw - LAG[k]) / (1 - 0.24)));
+      const bump = Math.sin(m * Math.PI);
+      const spread = 46 * bump + 220 * scatter + 120 * kick.v;
+      const twist = 40 * bump + 160 * scatter + 140 * kick.v;
       const w = Math.max(0, lerp(p.w, q.w, m));
       const h = Math.max(0, lerp(p.h, q.h, m));
-      const cx = lerp(p.x, q.x, m) + s.x * (46 * bump + 220 * scatter);
-      const cy = lerp(p.y, q.y, m) + s.y * (46 * bump + 220 * scatter);
-      const rot = lerp(p.rot, q.rot, m) + s.r * (40 * bump + 160 * scatter);
+      const cx = lerp(p.x, q.x, m) + s.x * spread;
+      const cy = lerp(p.y, q.y, m) + s.y * spread;
+      const rot = lerp(p.rot, q.rot, m) + s.r * twist;
       const r = Math.min(lerp(p.r, q.r, m), w / 2, h / 2);
       const fill = m <= 0 ? p.fill : m >= 1 ? q.fill : mix(p.fill, q.fill, m);
       const el = rects[k];
@@ -616,9 +800,8 @@
       el.setAttribute("height", h.toFixed(2));
       el.setAttribute("rx", Math.max(0, r).toFixed(2));
       el.setAttribute("transform", `rotate(${rot.toFixed(2)} ${cx.toFixed(2)} ${cy.toFixed(2)})`);
-      el.setAttribute("fill", fill);
+      el.setAttribute("fill", m <= 0 ? ink(p.fill) : m >= 1 ? ink(q.fill) : mix(ink(p.fill), ink(q.fill), m));
       el.setAttribute("opacity", (lerp(p.o, q.o, m) * intro.p).toFixed(3));
-      // the nav HUD mirrors every tile's colour
       const cell = hudCells[k];
       if (cell) {
         cell.style.backgroundColor = fill;
@@ -626,17 +809,12 @@
       }
     }
 
-    edges.style.opacity = lerp(A.edges || 0, B.edges || 0, m) * intro.p * (1 - bump * 0.6);
+    edges.style.opacity = lerp(A.edges || 0, B.edges || 0, m) * intro.p * (1 - Math.sin(m * Math.PI) * 0.6);
 
-    // position and size of the whole figure
-    const size = lerp(a.place.size, b.place.size, m);
-    const cx = lerp(a.place.cx, b.place.cx, m) + mx;
-    const cy = lerp(a.place.cy, b.place.cy, m) + my;
     stage.style.transform = `translate(${(cx - size / 2).toFixed(1)}px, ${(cy - size / 2).toFixed(1)}px) scale(${(size / 400).toFixed(4)})`;
 
-    backdrop.style.opacity = clamp01((220 - size) / 80);
-    const big = clamp01((size - 200) / 80);
-    caption.style.opacity = (big * (0.2 + 0.8 * Math.abs(1 - 2 * m)) * intro.p).toFixed(3);
+    plate.style.setProperty("--detail", detail.toFixed(3));
+    caption.style.opacity = (detail * (0.25 + 0.75 * Math.abs(1 - 2 * m)) * intro.p).toFixed(3);
 
     const now = m < 0.5 ? a : b;
     if (now.label !== lastLabel) {
@@ -645,17 +823,27 @@
       captionLabel.textContent = now.label;
       if (stageFile) stageFile.textContent = now.shape + ".fig";
     }
-    if (projNo && now.panel != null && now.panel !== lastPanel) {
-      lastPanel = now.panel;
-      projNo.textContent = String(now.panel + 1).padStart(2, "0");
-    }
   }
 
-  gsap.ticker.add(render);
-  ScrollTrigger.addEventListener("refresh", buildStops);
+  if (hasStage) {
+    gsap.ticker.add(render);
+    ScrollTrigger.addEventListener("refresh", buildStops);
+
+    // click the plate and the tiles shake loose, then find their way back
+    plate.addEventListener("click", () => {
+      seeds.forEach((s) => {
+        const a = Math.random() * Math.PI * 2;
+        s.x = Math.cos(a);
+        s.y = Math.sin(a);
+        s.r = Math.random() * 2 - 1;
+      });
+      if (reduced) return;
+      gsap.fromTo(kick, { v: 1 }, { v: 0, duration: 1.4, ease: "elastic.out(1, 0.45)", overwrite: true });
+    });
+  }
 
   /* ---------------------------------------------------------
-     Hero: entrance and exit
+     Text helpers
      --------------------------------------------------------- */
   function splitWords(el) {
     const walk = (node) => {
@@ -674,75 +862,94 @@
             }
           });
           child.replaceWith(frag);
-        } else if (child.nodeType === 1) walk(child);
+        } else if (child.nodeType === 1 && !child.classList.contains("rotor")) walk(child);
       });
     };
     walk(el);
     return $$(".w", el);
   }
 
+  function splitChars(el) {
+    const text = el.textContent;
+    el.textContent = "";
+    return Array.from(text).map((ch) => {
+      const s = document.createElement("span");
+      s.className = "c";
+      s.textContent = ch;
+      el.appendChild(s);
+      return s;
+    });
+  }
+
+  /* ---------------------------------------------------------
+     Hero: the name fills the width, letters rise, the two
+     words drift apart as you leave
+     --------------------------------------------------------- */
+  const heroName = $(".hero__name");
+  const nameParts = heroName ? $$(":scope > span", heroName) : [];
+
+  function fitName() {
+    if (!heroName || !nameParts.length) return;
+    const first = nameParts[0];
+    const last = nameParts[nameParts.length - 1];
+    const cs = getComputedStyle(heroName);
+    const fs = parseFloat(cs.fontSize);
+    const avail = heroName.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const used = last.offsetLeft + last.offsetWidth - first.offsetLeft;
+    if (used > 0) heroName.style.fontSize = Math.min(fs * (avail / used) * 0.995, 460) + "px";
+  }
+  fitName();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitName(); ScrollTrigger.refresh(); });
+  let fitTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitName, 80);
+  });
+
+  const nameChars = nameParts.flatMap((p) => splitChars(p));
   const heroTitle = $("#heroTitle");
   const heroWords = heroTitle ? splitWords(heroTitle) : [];
 
   if (!reduced) {
-    gsap.from(heroWords, { yPercent: 50, opacity: 0, duration: 0.7, ease: "power3.out", stagger: 0.035, delay: 0 });
-    gsap.from(".hero__in", { y: 12, opacity: 0, duration: 0.6, ease: "power3.out", stagger: 0.06, delay: 0.15 });
-    gsap.to(intro, { p: 1, duration: 1, ease: "power3.out", delay: 0 });
+    gsap.set(nameChars, { yPercent: 105 });
+    gsap.set(heroWords, { yPercent: 40, opacity: 0 });
+    gsap.set(".hero__in", { y: 14, opacity: 0 });
+  }
 
+  onIntro(() => {
+    if (reduced) return;
+    gsap.to(intro, { p: 1, duration: 1.2, ease: "power3.out" });
+    gsap.to(nameChars, { yPercent: 0, duration: 1, ease: "expo.out", stagger: 0.035 });
+    gsap.to(heroWords, { yPercent: 0, opacity: 1, duration: 0.7, ease: "power3.out", stagger: 0.03, delay: 0.1 });
+    gsap.to(".hero__in", { y: 0, opacity: 1, duration: 0.7, ease: "power3.out", stagger: 0.07, delay: 0.25 });
+    countUp();
+  });
+
+  if (!reduced && heroName) {
+    const out = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
+    if (nameParts.length > 1) {
+      gsap.to(nameParts[0], { xPercent: -14, ease: "none", scrollTrigger: out });
+      gsap.to(nameParts[nameParts.length - 1], { xPercent: 22, ease: "none", scrollTrigger: out });
+    } else {
+      gsap.to(nameParts[0], { xPercent: -10, ease: "none", scrollTrigger: out });
+    }
+    // on phones the copy sits right under the figure's path, so it only fades
     gsap.to(".hero__copy", {
-      y: -96,
+      y: () => (window.innerWidth >= WIDE ? -80 : 0),
       opacity: 0,
       ease: "none",
-      scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom 20%", scrub: true },
+      scrollTrigger: { trigger: ".hero", start: "top top", end: "60% top", scrub: true, invalidateOnRefresh: true },
     });
-    gsap.to("#scrollCue", {
-      opacity: 0,
-      ease: "none",
-      scrollTrigger: { trigger: ".hero", start: "top top", end: "+=160", scrub: true },
-    });
+    gsap.to("#scrollCue", { opacity: 0, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "+=160", scrub: true } });
   }
 
   /* ---------------------------------------------------------
-     Chapter labels decode like a terminal as they arrive.
-     Only letters scramble; chapter numbers stay put because
-     buildStops reads them.
+     Hero: one phrase keeps recompiling itself
      --------------------------------------------------------- */
   const GLYPHS = "<>/_#*+=~{}[]";
-  if (!reduced) {
-    $$(".chapter .eyebrow, .projects-pin__intro .eyebrow").forEach((el) => {
-      const final = el.textContent;
-      const run = () => {
-        const state = { p: 0 };
-        el.classList.add("is-decoding");
-        gsap.to(state, {
-          p: 1,
-          duration: 0.9,
-          ease: "power2.out",
-          onUpdate: () => {
-            const keep = Math.floor(state.p * final.length);
-            let out = "";
-            for (let i = 0; i < final.length; i++) {
-              const ch = final[i];
-              out += i < keep || !/[a-z]/i.test(ch) ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-            }
-            el.textContent = out;
-          },
-          onComplete: () => {
-            el.textContent = final;
-            el.classList.remove("is-decoding");
-          },
-        });
-      };
-      ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: run });
-    });
-  }
-
-  /* ---------------------------------------------------------
-     Hero: one word keeps recompiling itself
-     --------------------------------------------------------- */
   const rotor = $("#rotor");
   if (rotor && !reduced) {
-    const words = (rotor.dataset.words || "full‑stack web apps|campus tools|pixel‑art games|rental platforms|booking systems").split("|");
+    const words = (rotor.dataset.words || "full‑stack web apps|campus tools|rental platforms|booking systems|pixel‑art games").split("|");
     let w = 0;
     const swap = () => {
       const from = words[w];
@@ -779,44 +986,110 @@
   }
 
   /* ---------------------------------------------------------
-     Hero stats count up once
+     Numbers count up
      --------------------------------------------------------- */
-  $$(".stat b[data-count]").forEach((b) => {
-    const end = Number(b.dataset.count);
-    const fmt = (v) => Math.round(v).toLocaleString("en-US");
-    b.textContent = fmt(end);
+  const fmt = (v) => Math.round(v).toLocaleString("en-US");
+  function countUp() {
+    $$(".spec b[data-count]").forEach((b) => {
+      const end = Number(b.dataset.count);
+      const counter = { v: 0 };
+      gsap.to(counter, { v: end, duration: 1.6, ease: "power3.out", delay: 0.3, onUpdate: () => (b.textContent = fmt(counter.v)) });
+    });
+  }
+  if (!reduced) $$(".spec b[data-count]").forEach((b) => (b.textContent = "0"));
+
+  $$(".readout b[data-count]").forEach((b) => {
     if (reduced) return;
+    const end = Number(b.dataset.count);
     const counter = { v: 0 };
     b.textContent = "0";
-    gsap.to(counter, { v: end, duration: 1.6, ease: "power3.out", delay: 0.5, onUpdate: () => (b.textContent = fmt(counter.v)) });
+    gsap.to(counter, {
+      v: end,
+      duration: 1.8,
+      ease: "power3.out",
+      scrollTrigger: { trigger: b, start: "top 88%", once: true },
+      onUpdate: () => (b.textContent = fmt(counter.v)),
+    });
   });
 
   /* ---------------------------------------------------------
-     Chapter rail follows the reader
+     Chapter labels decode like a terminal as they arrive
      --------------------------------------------------------- */
-  const railLinks = $$("#rail a[data-for]");
-  const railSecs = railLinks.map((l) => document.getElementById(l.dataset.for));
-  let railOn = -1;
-  // live rects stay right even while the projects section is pinned
-  const updateRail = () => {
-    const mid = window.innerHeight * 0.55;
-    let on = 0;
-    railSecs.forEach((sec, k) => {
-      if (sec && sec.getBoundingClientRect().top <= mid) on = k;
+  if (!reduced) {
+    $$(".chapter .eyebrow span").forEach((el) => {
+      const final = el.textContent;
+      const run = () => {
+        const state = { p: 0 };
+        gsap.to(state, {
+          p: 1,
+          duration: 0.9,
+          ease: "power2.out",
+          onUpdate: () => {
+            const keep = Math.floor(state.p * final.length);
+            let out = "";
+            for (let i = 0; i < final.length; i++) {
+              const ch = final[i];
+              out += i < keep || !/[a-z]/i.test(ch) ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+            }
+            el.textContent = out;
+          },
+          onComplete: () => (el.textContent = final),
+        });
+      };
+      ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: run });
     });
-    if (on === railOn) return;
-    railOn = on;
-    railLinks.forEach((l, k) => l.classList.toggle("is-active", k === on));
-  };
-  if (railLinks.length) {
-    ScrollTrigger.create({ start: 0, end: "max", onUpdate: updateRail, onRefresh: updateRail });
+
+    // the hairline above each chapter draws itself in
+    $$(".chapter").forEach((sec) => {
+      gsap.fromTo(sec, { "--rule": 0 }, { "--rule": 1, ease: "none", scrollTrigger: { trigger: sec, start: "top 95%", end: "top 45%", scrub: true } });
+    });
   }
 
   /* ---------------------------------------------------------
-     Tile reveal: images uncover through the same 3×3 grid
-     the figure is made of
+     Where am I: chapter index, nav links, dark nav
      --------------------------------------------------------- */
-  const tileMasks = new Map();
+  const dockIndex = $("#dockIndex");
+  const dockLabel = $("#dockLabel");
+  const indexLinks = $$("#dockIndex a[data-for]");
+  const indexSecs = indexLinks.map((l) => document.getElementById(l.dataset.for));
+  const navLinks = $$("#navLinks a[href*='#']");
+  const nav = $("#nav");
+  const darkZone = $(".dark");
+  let activeOn = -1;
+
+  const labelOf = (sec) => {
+    if (!sec) return "";
+    const s = sec.querySelector(".eyebrow span");
+    return s ? s.textContent.replace(/^\/\s*/, "") : sec.id === "home" ? "hello" : "overview";
+  };
+
+  const updateWhere = () => {
+    const vh = window.innerHeight;
+    const mid = vh * 0.5;
+    let on = 0;
+    indexSecs.forEach((sec, k) => {
+      if (sec && sec.getBoundingClientRect().top <= mid) on = k;
+    });
+    const darkTop = darkZone ? darkZone.getBoundingClientRect().top : Infinity;
+    if (nav) nav.classList.toggle("is-dark", darkTop <= navH());
+    if (dockIndex) {
+      const sec = indexSecs[on];
+      dockIndex.classList.toggle("is-on", window.scrollY > vh * 0.6);
+      dockIndex.classList.toggle("is-dark", darkTop <= vh - 40);
+    }
+    if (on === activeOn) return;
+    activeOn = on;
+    indexLinks.forEach((l, k) => l.classList.toggle("is-active", k === on));
+    if (dockLabel) dockLabel.textContent = labelOf(indexSecs[on]);
+    const id = indexSecs[on] ? "#" + indexSecs[on].id : "";
+    navLinks.forEach((l) => l.classList.toggle("is-active", l.getAttribute("href").endsWith(id) && id !== "#home"));
+  };
+  ScrollTrigger.create({ start: 0, end: "max", onUpdate: updateWhere, onRefresh: updateWhere });
+
+  /* ---------------------------------------------------------
+     Tile reveal: images uncover through the same 3×3 grid
+     --------------------------------------------------------- */
+  const TILE_OUT = { scale: 0, rotate: 90, ease: "power2.inOut", stagger: { grid: [3, 3], from: "random", amount: 0.5 } };
   if (!reduced) {
     $$("[data-tiles]").forEach((el) => {
       const mask = document.createElement("span");
@@ -824,51 +1097,13 @@
       mask.setAttribute("aria-hidden", "true");
       for (let k = 0; k < 9; k++) mask.appendChild(document.createElement("i"));
       el.appendChild(mask);
-      tileMasks.set(el, $$("i", mask));
-    });
-  }
-  const TILE_OUT = { scale: 0, rotate: 90, ease: "power2.inOut", stagger: { grid: [3, 3], from: "random", amount: 0.5 } };
-
-  tileMasks.forEach((cells, el) => {
-    if (el.closest(".panel")) return; // panels are handled with the pinned track
-    gsap.set(cells, { scale: 1, rotate: 0 });
-    ScrollTrigger.create({
-      trigger: el,
-      start: "top 85%",
-      once: true,
-      onEnter: () => gsap.to(cells, { ...TILE_OUT, duration: 0.6 }),
-    });
-  });
-
-  /* ---------------------------------------------------------
-     Skills: cards flip up, tools pop in as chips
-     --------------------------------------------------------- */
-  $$(".skill .skill__tools").forEach((p) => {
-    const names = p.textContent.split("·").map((s) => s.trim()).filter(Boolean);
-    p.textContent = "";
-    p.classList.add("is-chips");
-    names.forEach((n) => {
-      const chip = document.createElement("span");
-      chip.className = "chip";
-      chip.textContent = n;
-      p.appendChild(chip);
-    });
-  });
-
-  const skills = $$(".skill");
-  if (!reduced && skills.length) {
-    skills.forEach((s) => s.classList.remove("reveal"));
-    gsap.set(skills, { opacity: 0, rotateX: -65, y: 24, transformOrigin: "50% 0%" });
-    gsap.set(".skill .chip", { opacity: 0, scale: 0.6 });
-    ScrollTrigger.batch(skills, {
-      start: "top 88%",
-      once: true,
-      onEnter: (batch) => {
-        gsap.to(batch, { opacity: 1, rotateX: 0, y: 0, duration: 0.9, ease: "back.out(1.4)", stagger: 0.12 });
-        batch.forEach((card, k) =>
-          gsap.to($$(".chip", card), { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2.5)", stagger: 0.04, delay: 0.35 + k * 0.12 })
-        );
-      },
+      const cells = $$("i", mask);
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 82%",
+        once: true,
+        onEnter: () => gsap.to(cells, { ...TILE_OUT, duration: 0.7, onComplete: () => mask.remove() }),
+      });
     });
   }
 
@@ -880,30 +1115,41 @@
     if (reduced) return;
     gsap.fromTo(
       words,
-      { opacity: 0.14 },
-      {
-        opacity: 1,
-        ease: "none",
-        stagger: 0.08,
-        scrollTrigger: { trigger: el, start: "top 88%", end: "top 48%", scrub: true },
-      }
+      { opacity: 0.15 },
+      { opacity: 1, ease: "none", stagger: 0.08, scrollTrigger: { trigger: el, start: "top 88%", end: "top 50%", scrub: true } }
     );
   });
 
   if (!reduced) {
-    if ($(".reveal")) gsap.set(".reveal", { opacity: 0, y: 28 });
+    if ($(".reveal")) gsap.set(".reveal", { opacity: 0, y: 32 });
     ScrollTrigger.batch(".reveal", {
       start: "top 90%",
       once: true,
       onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.08 }),
     });
 
-    if ($(".cert-table")) gsap.set(".cert-table .cert-row", { opacity: 0, x: -24 });
-    ScrollTrigger.batch(".cert-table .cert-row", {
+    if ($(".cert-row")) gsap.set(".cert-row", { opacity: 0, x: -28 });
+    ScrollTrigger.batch(".cert-row", {
       start: "top 92%",
       once: true,
       onEnter: (batch) => gsap.to(batch, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out", stagger: 0.06 }),
     });
+
+    // skill modules flip up like cards on a desk, chips pop in after
+    const modules = $$(".module");
+    if (modules.length) {
+      gsap.set(modules, { opacity: 0, rotateX: -60, y: 24, transformOrigin: "50% 0%" });
+      ScrollTrigger.batch(modules, {
+        start: "top 88%",
+        once: true,
+        onEnter: (batch) => {
+          gsap.to(batch, { opacity: 1, rotateX: 0, y: 0, duration: 0.9, ease: "back.out(1.4)", stagger: 0.12 });
+          batch.forEach((card, k) =>
+            gsap.fromTo($$(".chip", card), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2.5)", stagger: 0.04, delay: 0.35 + k * 0.12 })
+          );
+        },
+      });
+    }
   }
 
   /* ---------------------------------------------------------
@@ -913,97 +1159,45 @@
   if (cpList) {
     const st = { trigger: cpList, start: "top 85%", end: "top 40%", scrub: true };
     if (reduced) {
+      $$("li", cpList).forEach((li) => li.style.setProperty("--grow", 1));
       $$("b[data-count]", cpList).forEach((b) => (b.textContent = b.dataset.count));
     } else {
-      gsap.fromTo($$("li", cpList), { "--g": 0 }, { "--g": 1, ease: "power2.out", stagger: 0.12, scrollTrigger: st });
+      gsap.fromTo($$("li", cpList), { "--grow": 0 }, { "--grow": 1, ease: "power2.out", stagger: 0.12, scrollTrigger: st });
       $$("b[data-count]", cpList).forEach((b) => {
         const counter = { v: 0 };
-        gsap.to(counter, {
-          v: Number(b.dataset.count),
-          ease: "power2.out",
-          scrollTrigger: st,
-          onUpdate: () => (b.textContent = String(Math.round(counter.v))),
-        });
+        gsap.to(counter, { v: Number(b.dataset.count), ease: "power2.out", scrollTrigger: st, onUpdate: () => (b.textContent = String(Math.round(counter.v))) });
       });
     }
   }
 
   /* ---------------------------------------------------------
-     Projects: pinned, the track slides sideways
+     Work: cards stick and stack, the one underneath sinks back
      --------------------------------------------------------- */
   const mm = gsap.matchMedia();
-  mm.add("(min-width: 900px)", () => {
-    const track = $("#ptrack");
-    const section = $("#projects");
-    if (!track || !section) return;
-    const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-
-    const tween = gsap.to(track, {
-      x: () => -distance(),
-      ease: "none",
-      scrollTrigger: {
-        trigger: section,
-        start: "top top",
-        end: () => "+=" + distance() * PIN_SPEED,
-        pin: true,
-        scrub: true,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-      },
+  mm.add("(min-width: 1180px) and (min-height: 720px)", () => {
+    if (reduced) return;
+    const cards = $$(".work .card");
+    cards.forEach((card, k) => {
+      const next = cards[k + 1];
+      if (!next) return;
+      let shade = $(".card__shade", card);
+      if (!shade) {
+        shade = document.createElement("span");
+        shade.className = "card__shade";
+        card.appendChild(shade);
+      }
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: next,
+          start: "top bottom",
+          end: () => "top " + (navH() + 28 + (k + 1) * 14) + "px",
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+      tl.to(card, { scale: 0.92 + k * 0.012, ease: "none" }, 0).to(shade, { opacity: 0.55, ease: "none" }, 0);
     });
-    pinST = tween.scrollTrigger;
-
-    if (!reduced) {
-      $$(".panel__media img", track).forEach((img) => {
-        gsap.fromTo(
-          img,
-          { xPercent: -6 },
-          {
-            xPercent: 6,
-            ease: "none",
-            scrollTrigger: { trigger: img.closest(".panel"), containerAnimation: tween, start: "left right", end: "right left", scrub: true },
-          }
-        );
-      });
-      // each screenshot uncovers tile by tile as its panel slides in
-      $$(".panel__media", track).forEach((media) => {
-        const cells = tileMasks.get(media);
-        if (!cells) return;
-        gsap.fromTo(
-          cells,
-          { scale: 1, rotate: 0 },
-          {
-            ...TILE_OUT,
-            scrollTrigger: { trigger: media.closest(".panel"), containerAnimation: tween, start: "left 96%", end: "left 58%", scrub: true },
-          }
-        );
-      });
-      $$(".panel", track).forEach((panel) => {
-        gsap.fromTo(
-          panel,
-          { opacity: 0.3, scale: 0.94 },
-          {
-            opacity: 1,
-            scale: 1,
-            ease: "none",
-            scrollTrigger: { trigger: panel, containerAnimation: tween, start: "left 98%", end: "left 55%", scrub: true },
-          }
-        );
-      });
-    }
-
-    return () => {
-      pinST = null;
-    };
-  });
-
-  // small screens: projects stack, screenshots uncover once
-  mm.add("(max-width: 899px)", () => {
-    tileMasks.forEach((cells, el) => {
-      if (!el.closest(".panel")) return;
-      gsap.set(cells, { scale: 1, rotate: 0 });
-      ScrollTrigger.create({ trigger: el, start: "top 85%", once: true, onEnter: () => gsap.to(cells, { ...TILE_OUT, duration: 0.6 }) });
-    });
+    return () => $$(".card__shade").forEach((s) => s.remove());
   });
 
   /* ---------------------------------------------------------
@@ -1021,15 +1215,10 @@
     $$(".gallery__col").forEach((col, k) => {
       const s = speeds[k % speeds.length];
       galleryTweens.push(
-        gsap.fromTo(
-          col,
-          { y: -s },
-          { y: s, ease: "none", scrollTrigger: { trigger: "#galleryGrid", start: "top bottom", end: "bottom top", scrub: true } }
-        )
+        gsap.fromTo(col, { y: -s }, { y: s, ease: "none", scrollTrigger: { trigger: "#galleryGrid", start: "top bottom", end: "bottom top", scrub: true } })
       );
     });
   }
-
   document.addEventListener("gallery:change", () => {
     setupGallery();
     clearTimeout(refreshTimer);
@@ -1038,49 +1227,61 @@
   setupGallery();
 
   /* ---------------------------------------------------------
-     Scroll fast and things lean into it, then settle back
+     Scroll fast and the gallery leans into it
      --------------------------------------------------------- */
-  if (!reduced) {
+  if (!reduced && $("#galleryGrid")) {
     const lean = { v: 0 };
-    const setPanels = $(".panel") ? gsap.quickSetter(".panel", "skewX", "deg") : null;
-    const setGallery = $("#galleryGrid") ? gsap.quickSetter("#galleryGrid", "skewY", "deg") : null;
-    const apply = () => {
-      if (setPanels) setPanels(lean.v);
-      if (setGallery) setGallery(lean.v * -0.4);
-    };
+    const setGallery = gsap.quickSetter("#galleryGrid", "skewY", "deg");
     ScrollTrigger.create({
       start: 0,
       end: "max",
       onUpdate: (self) => {
-        const v = gsap.utils.clamp(-5, 5, self.getVelocity() / -350);
+        const v = gsap.utils.clamp(-4, 4, self.getVelocity() / -400);
         if (Math.abs(v) > Math.abs(lean.v)) {
           lean.v = v;
-          gsap.to(lean, { v: 0, duration: 0.8, ease: "power3.out", overwrite: true, onUpdate: apply });
+          gsap.to(lean, { v: 0, duration: 0.8, ease: "power3.out", overwrite: true, onUpdate: () => setGallery(lean.v * 0.5) });
         }
       },
     });
   }
 
   /* ---------------------------------------------------------
-     Marquee: runs the way you scroll, faster when you scroll faster
+     Tapes: run the way you scroll, faster when you scroll faster
      --------------------------------------------------------- */
-  const marqueeRow = $("#marqueeRow");
-  if (marqueeRow && !reduced) {
-    const loop = gsap.to(marqueeRow, { xPercent: -50, ease: "none", duration: 24, repeat: -1, paused: true });
-    loop.totalTime(loop.duration() * 500); // room to run backwards
-    let dir = 1;
+  const tapes = [$("#tapeA"), $("#tapeB")].filter(Boolean);
+  if (tapes.length && !reduced) {
+    const loops = tapes.map((row, k) => {
+      const loop = gsap.fromTo(row, { xPercent: k ? -50 : 0 }, { xPercent: k ? 0 : -50, ease: "none", duration: k ? 30 : 22, repeat: -1, paused: true });
+      loop.totalTime(loop.duration() * 500);
+      return loop;
+    });
     ScrollTrigger.create({
-      trigger: ".marquee",
+      trigger: ".tapes",
       start: "top bottom",
       end: "bottom top",
-      onToggle: (self) => (self.isActive ? loop.play() : loop.pause()),
+      onToggle: (self) => loops.forEach((l) => (self.isActive ? l.play() : l.pause())),
       onUpdate: (self) => {
-        dir = self.direction;
-        const boost = 1 + Math.min(Math.abs(self.getVelocity()) / 180, 9);
-        gsap.to(loop, { timeScale: dir * boost, duration: 0.15, overwrite: true });
-        gsap.to(loop, { timeScale: dir, duration: 1.2, ease: "power2.out", delay: 0.2 });
+        const dir = self.direction;
+        const boost = 1 + Math.min(Math.abs(self.getVelocity()) / 200, 8);
+        loops.forEach((l) => {
+          gsap.to(l, { timeScale: dir * boost, duration: 0.15, overwrite: true });
+          gsap.to(l, { timeScale: dir, duration: 1.2, ease: "power2.out", delay: 0.2 });
+        });
       },
     });
+    gsap.fromTo(".tape--a", { rotate: -5 }, { rotate: -1, ease: "none", scrollTrigger: { trigger: ".tapes", start: "top bottom", end: "bottom top", scrub: true } });
+    gsap.fromTo(".tape--b", { rotate: 4 }, { rotate: 0.5, ease: "none", scrollTrigger: { trigger: ".tapes", start: "top bottom", end: "bottom top", scrub: true } });
+  }
+
+  /* ---------------------------------------------------------
+     Lights off: the dark ending opens up as it arrives
+     --------------------------------------------------------- */
+  if (darkZone && !reduced) {
+    gsap.fromTo(
+      darkZone,
+      { clipPath: "inset(0% 4% 0% 4% round 48px)" },
+      { clipPath: "inset(0% 0% 0% 0% round 32px)", ease: "none", scrollTrigger: { trigger: darkZone, start: "top bottom", end: "top 35%", scrub: true } }
+    );
   }
 
   /* ---------------------------------------------------------
@@ -1089,9 +1290,8 @@
   const odoM = $("#odoMeters");
   const odoP = $("#odoPhones");
   if (odoM && odoP) {
-    // CSS pixels are 1/96 inch; a phone screen is about 15 cm tall
     const tick = () => {
-      const m = (window.scrollY * 0.0254) / 96;
+      const m = (window.scrollY * 0.0254) / 96; // CSS px are 1/96 inch
       odoM.textContent = m.toFixed(1);
       odoP.textContent = String(Math.round(m / 0.15));
     };
@@ -1103,17 +1303,43 @@
      --------------------------------------------------------- */
   const progress = $("#progress");
   if (progress) {
-    ScrollTrigger.create({
-      start: 0,
-      end: "max",
-      onUpdate: (self) => (progress.style.transform = `scaleX(${self.progress.toFixed(4)})`),
-    });
+    ScrollTrigger.create({ start: 0, end: "max", onUpdate: (self) => (progress.style.transform = `scaleX(${self.progress.toFixed(4)})`) });
   }
 
   /* ---------------------------------------------------------
-     Keep everything measured after fonts and images settle
+     Cursor: a small square that grows a label over things
+     you can open
+     --------------------------------------------------------- */
+  const cursor = $("#cursor");
+  const cursorText = $("#cursorText");
+  if (cursor && finePointer && !reduced) {
+    document.documentElement.classList.add("has-cursor");
+    const xTo = gsap.quickTo(cursor, "x", { duration: 0.35, ease: "power3.out" });
+    const yTo = gsap.quickTo(cursor, "y", { duration: 0.35, ease: "power3.out" });
+    window.addEventListener("pointermove", (e) => { xTo(e.clientX); yTo(e.clientY); }, { passive: true });
+    document.addEventListener("pointerover", (e) => {
+      const el = e.target.closest("[data-cursor], .masonry-item, .plate, .cert-row, a, button, input, textarea");
+      let label = "";
+      if (el) {
+        if (el.dataset.cursor) label = el.dataset.cursor;
+        else if (el.classList.contains("masonry-item")) label = "View";
+        else if (el.classList.contains("plate")) label = "Remix";
+        else if (el.classList.contains("cert-row")) label = "Open";
+      }
+      cursorText.textContent = label;
+      cursor.classList.toggle("is-label", !!label);
+      cursor.classList.toggle("is-hover", !label && !!el && !el.matches("input, textarea"));
+      cursor.classList.toggle("is-hidden", !!el && el.matches("input, textarea"));
+    });
+    document.addEventListener("pointerleave", () => cursor.classList.add("is-hidden"));
+    document.addEventListener("pointerenter", () => cursor.classList.remove("is-hidden"));
+  }
+
+  /* ---------------------------------------------------------
+     Keep everything measured after fonts and images settle,
+     then lift the curtain
      --------------------------------------------------------- */
   ScrollTrigger.refresh();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
   window.addEventListener("load", () => ScrollTrigger.refresh());
+  openCurtain();
 })();

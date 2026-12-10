@@ -1,7 +1,7 @@
 # Mubasshir Ahin — Portfolio
 
-A personal portfolio for Mubasshir Ahin: CSE student, photographer, editor,
-speedcuber and former PUBG Mobile esports player.
+A personal portfolio for Mubasshir Ahin: CSE student at AUST, web developer,
+photographer and photo editor.
 
 Static HTML, CSS and vanilla JavaScript — no build step, no framework. Ready to
 drop on GitHub Pages, Netlify, Vercel or any static host.
@@ -22,11 +22,9 @@ Then open <http://localhost:4173>.
 .
 ├── index.html                 # Main portfolio page
 ├── education.html             # Academic record page
-├── styles.css                 # Design system + layout + responsive rules (shared)
-├── story.css                  # Scroll-story layer for index.html (figure, pinned projects, chapters)
-├── education.css              # Education-page-specific layout
+├── styles.css                 # The whole design: tokens, layout, plate, sections, responsive rules (both pages)
 ├── script.js                  # Mobile nav, gallery, lightbox, certificate preview, form (both pages)
-├── story.js                   # GSAP scroll engine: morphing figure, pinned projects, scroll effects
+├── story.js                   # GSAP engine: curtain, nine-tile plate, stacking work cards, tapes, cursor
 ├── assets/
 │   ├── gallery-data.js        # Photo manifest (number, width, height)
 │   ├── img/projects/          # Project screenshots
@@ -48,15 +46,21 @@ Then open <http://localhost:4173>.
 - **`education.html`** — academic summary, timeline, CSE coursework and the
   certificate list.
 
-Both pages share `styles.css`, `script.js` and the fonts. The education page
-adds `education.css`.
+Both pages share `styles.css`, `script.js`, `story.js` and the fonts (Archivo
+and JetBrains Mono).
 
 The home page is a scroll story. `story.js` uses GSAP, ScrollTrigger and Lenis
-from `assets/vendor/`. A figure made of nine tiles stays fixed on screen and
-rebuilds itself into a new shape for each chapter. Each chapter sets its shape
-with `data-shape` (shapes are defined in `SHAPES` in `story.js`). Projects scroll
-sideways in a pinned section, and each project panel gets its own shape.
-The same nine tiles drive a few smaller pieces: the 3×3 HUD in the nav mirrors their colours live, images marked `data-tiles` uncover through a 3×3 grid, and the last chapter (`data-shape="ma"`) spells the signature. The chapter rail on wide screens follows the section under the middle of the screen. With reduced motion turned on, the page skips the animation.
+from `assets/vendor/`. A figure made of nine tiles sits in the hero under the name.
+It only ever moves through empty space. On wide screens all content sits right of
+the `--dock` column, and the figure glides to a new spot in that column (`PATH` in
+`story.js`) each time it rebuilds into a new figure. On phones it shrinks inside its
+own hero slot, then slides into the empty middle of the nav bar. It rebuilds for each
+chapter (`data-shape`) and for smaller moments inside one (`data-beat`). Shapes live in `SHAPES` in `story.js`; the
+`clock` shape shows the real time in Dhaka. Click the plate to shake the tiles loose.
+The same nine tiles drive the 3×3 HUD in the nav, the curtain that opens each page
+and closes it when you go to the other one, and the 3×3 reveal on images marked
+`data-tiles`. Work cards stick and stack on wide, tall screens. With reduced motion
+turned on, the page skips the animation.
 
 ## Deploy to GitHub Pages
 
@@ -75,9 +79,10 @@ The included `.nojekyll` file tells GitHub Pages to serve the assets as-is.
 - **Text, links, socials:** edit `index.html`; education copy lives in
   `education.html`.
 - **Colors, fonts, spacing:** edit the custom properties at the top of `styles.css`.
-- **Projects:** each project is an `<article class="panel" data-shape="…">`
-  inside `#ptrack` in `index.html`; screenshots go in `assets/img/projects/`.
-- **Education layout:** edit `education.css`.
+  Tile colours on the plate are the constants at the top of the shapes block in `story.js`.
+- **Projects:** each project is an `<article class="card" data-beat="…">`
+  inside `#workList` in `index.html` (`style="--i:N"` sets its place in the
+  stack); screenshots go in `assets/img/projects/`.
 - **Photos:** add new files to `assets/img/photoNN.jpg` and
   `assets/img/thumbs/photoNN.jpg`, then update `assets/gallery-data.js` (or run
   the image tool below). Keep the numbering contiguous.
@@ -113,5 +118,5 @@ powershell -ExecutionPolicy Bypass -File tools/build-images.ps1 -PhotoSource "E:
 
 ## Credits
 
-Photography and content © Mubasshir Ahin. Typefaces: Instrument Serif, Geist and Geist Mono
+Photography and content © Mubasshir Ahin. Typefaces: Archivo and JetBrains Mono
 (Google Fonts). Icons are inline SVG.

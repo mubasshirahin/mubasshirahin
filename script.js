@@ -12,12 +12,29 @@
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
   const clockEl = $("#contactClock");
-  if (clockEl) {
+  const navClockEl = $("#navClock");
+  if (clockEl || navClockEl) {
     const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit" });
-    const tick = () => (clockEl.textContent = fmt.format(new Date()) + " GMT+6");
+    const tick = () => {
+      const now = fmt.format(new Date());
+      if (clockEl) clockEl.textContent = now + " GMT+6";
+      if (navClockEl) navClockEl.textContent = now;
+    };
     tick();
     setInterval(tick, 30000);
   }
+
+  /* ---------- "A · B · C" becomes a row of chips ---------- */
+  $$(".chips").forEach((p) => {
+    const names = p.textContent.split("·").map((s) => s.trim()).filter(Boolean);
+    p.textContent = "";
+    names.forEach((n) => {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = n;
+      p.appendChild(chip);
+    });
+  });
 
   /* ---------- scroll lock ---------- */
   const lockScroll = () => document.body.classList.add("is-locked");
@@ -88,8 +105,9 @@
   let colHeights = [];
 
   function buildColumns() {
-    const w = window.innerWidth;
-    const count = w >= 1080 ? 4 : w >= 720 ? 3 : 2;
+    // the gallery sits right of the plate's column, so count by its own width
+    const w = galleryGrid.clientWidth || window.innerWidth;
+    const count = w >= 900 ? 4 : w >= 560 ? 3 : 2;
     galleryGrid.innerHTML = "";
     columns = Array.from({ length: count }, () => {
       const col = document.createElement("div");

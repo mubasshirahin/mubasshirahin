@@ -3,381 +3,410 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mubasshir Ahin — CSE student and web developer</title>
-  <meta name="description" content="Mubasshir Ahin studies Computer Science and Engineering at AUST in Dhaka and builds full-stack web apps with React, Node, Laravel and SQL. A scroll-driven story of projects, problem solving, skills and photographs." />
-  <meta name="theme-color" content="#0f0f0e" />
-  <meta property="og:title" content="Mubasshir Ahin — CSE student and web developer" />
+  <title>Mubasshir Ahin — CSE student and full-stack web developer</title>
+  <meta name="description" content="Mubasshir Ahin studies Computer Science and Engineering at AUST in Dhaka and builds full-stack web apps with React, Node, Laravel and SQL. Projects, problem solving, skills and photographs." />
+  <meta name="theme-color" content="#eceee9" />
+  <meta property="og:title" content="Mubasshir Ahin — CSE student and full-stack web developer" />
   <meta property="og:description" content="Full-stack web apps, competitive programming and photographs from a CSE student at AUST, Dhaka." />
   <meta property="og:image" content="assets/img/projects/tolet-shot-hero.png" />
   <meta property="og:type" content="website" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f0f0e'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23ece8e0' text-anchor='middle'%3EMA%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121412'/%3E%3Crect x='14' y='14' width='10' height='10' rx='2' fill='%23ff5a1f'/%3E%3Crect x='27' y='14' width='10' height='10' rx='2' fill='%23eceee9'/%3E%3Crect x='40' y='14' width='10' height='10' rx='2' fill='%23eceee9'/%3E%3Crect x='14' y='27' width='10' height='10' rx='2' fill='%23eceee9'/%3E%3Crect x='27' y='27' width='10' height='10' rx='2' fill='%23ff5a1f'/%3E%3Crect x='40' y='27' width='10' height='10' rx='2' fill='%23eceee9'/%3E%3Crect x='14' y='40' width='10' height='10' rx='2' fill='%23eceee9'/%3E%3Crect x='27' y='40' width='10' height='10' rx='2' fill='%23eceee9'/%3E%3Crect x='40' y='40' width='10' height='10' rx='2' fill='%23ff5a1f'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="story.css" />
+  <script>document.documentElement.classList.add("js");</script>
 </head>
-<body class="story">
+<body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- curtain: nine panels that open the page and close it on the way out -->
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <div class="curtain__grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="curtain__meta"><span>booting portfolio</span><b id="curtainCount">000</b></p>
+  </div>
+
   <header class="nav" id="nav">
-    <div class="nav__inner">
-      <a class="brand" href="#home" aria-label="Mubasshir Ahin, home">
-        <span class="hud" id="hud" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="brand__name">Mubasshir Ahin</span>
-        <span class="brand__path" aria-hidden="true">~/portfolio</span>
-      </a>
+    <a class="nav__brand" href="#home" aria-label="Mubasshir Ahin, back to top">
+      <span class="hud" id="hud" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span>Mubasshir Ahin</span>
+    </a>
 
-      <nav class="nav__links" id="navLinks" aria-label="Main">
-        <a href="#about"><span>02</span>About</a>
-        <a href="#projects"><span>03</span>Projects</a>
-        <a href="#skills"><span>05</span>Skills</a>
-        <a href="education.html"><span>↗</span>Education</a>
-        <a href="#photos"><span>07</span>Photos</a>
-      </nav>
+    <nav class="nav__links" id="navLinks" aria-label="Main">
+      <a href="#about"><span>02</span>About</a>
+      <a href="#work"><span>03</span>Work</a>
+      <a href="#skills"><span>05</span>Skills</a>
+      <a href="#photos"><span>07</span>Photos</a>
+      <a href="education.html"><span>↗</span>Education</a>
+      <a class="nav__links-cta" href="#contact"><span>08</span>Contact</a>
+    </nav>
 
-      <div class="nav__end">
-        <a class="btn btn--small btn--primary" href="#contact">Get in touch</a>
-        <button class="nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
-        </button>
-      </div>
+    <div class="nav__end">
+      <span class="nav__clock" aria-label="Local time in Dhaka"><i class="pulse" aria-hidden="true"></i><span id="navClock">--:--</span> Dhaka</span>
+      <a class="btn btn--ink btn--sm" href="#contact">Hire me</a>
+      <button class="nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
     </div>
     <span class="nav__progress" id="progress" aria-hidden="true"></span>
   </header>
 
-  <!-- chapter rail: where you are in the story -->
-  <nav class="rail" id="rail" aria-label="Chapters">
-    <a href="#home" data-for="home"><b>01</b><span>Hello</span></a>
-    <a href="#about" data-for="about"><b>02</b><span>About</span></a>
-    <a href="#projects" data-for="projects"><b>03</b><span>Projects</span></a>
-    <a href="#solving" data-for="solving"><b>04</b><span>Solving</span></a>
-    <a href="#skills" data-for="skills"><b>05</b><span>Skills</span></a>
-    <a href="#certificates" data-for="certificates"><b>06</b><span>Paper</span></a>
-    <a href="#photos" data-for="photos"><b>07</b><span>Photos</span></a>
-    <a href="#contact" data-for="contact"><b>08</b><span>Contact</span></a>
-  </nav>
-
-  <!-- The figure: nine tiles that rebuild themselves for every chapter -->
+  <!-- The figure: nine tiles on a dark plate that rebuild themselves for every chapter -->
   <div class="stage" id="stage" aria-hidden="true">
-    <div class="stage__inner" id="stageInner">
-      <span class="stage__backdrop" id="stageBackdrop"></span>
-      <svg class="stage__svg" viewBox="0 0 400 400">
-        <g class="stage__edges" id="stageEdges">
-          <line x1="200" y1="110" x2="130" y2="200" /><line x1="200" y1="110" x2="270" y2="200" />
-          <line x1="130" y1="200" x2="95" y2="290" /><line x1="130" y1="200" x2="165" y2="290" />
-          <line x1="270" y1="200" x2="235" y2="290" /><line x1="270" y1="200" x2="305" y2="290" />
+    <div class="plate" id="plate" title="Click to remix">
+      <p class="plate__hud"><span><i></i>live</span><span>scroll <b id="plateScroll">000</b>%</span></p>
+      <svg class="plate__svg" viewBox="0 0 400 400">
+        <g transform="translate(20 4) scale(0.9)">
+          <g class="plate__edges" id="stageEdges">
+            <line x1="200" y1="110" x2="130" y2="200" /><line x1="200" y1="110" x2="270" y2="200" />
+            <line x1="130" y1="200" x2="95" y2="290" /><line x1="130" y1="200" x2="165" y2="290" />
+            <line x1="270" y1="200" x2="235" y2="290" /><line x1="270" y1="200" x2="305" y2="290" />
+          </g>
+          <g id="stageTiles"></g>
         </g>
-        <g id="stageTiles"></g>
       </svg>
-      <p class="stage__caption" id="stageCaption"><span id="stageNo">01</span><span id="stageLabel">Hello, world</span><span class="stage__file" id="stageFile">prompt.fig</span></p>
+      <p class="plate__caption" id="stageCaption"><span class="plate__no">FIG.<b id="stageNo">01</b></span><span id="stageLabel">Hello, world</span><span class="plate__file" id="stageFile">prompt.fig</span></p>
     </div>
   </div>
+
+  <!-- chapter index under the plate (wide screens) -->
+  <nav class="dock-index" id="dockIndex" aria-label="Chapters">
+    <a href="#home" data-for="home">01</a>
+    <a href="#about" data-for="about">02</a>
+    <a href="#work" data-for="work">03</a>
+    <a href="#solving" data-for="solving">04</a>
+    <a href="#skills" data-for="skills">05</a>
+    <a href="#certificates" data-for="certificates">06</a>
+    <a href="#photos" data-for="photos">07</a>
+    <a href="#contact" data-for="contact">08</a>
+    <span class="dock-index__label" id="dockLabel">Hello</span>
+  </nav>
+
+  <div class="cursor" id="cursor" aria-hidden="true"><span id="cursorText"></span></div>
 
   <main id="main">
     <!-- 01 HERO -->
     <section class="hero" id="home">
-      <div class="container hero__grid">
+      <h1 class="hero__name" id="heroName"><span class="hero__first">Mubasshir</span> <span class="hero__last">Ahin</span></h1>
+
+      <div class="hero__top">
+        <div class="hero__slot" id="heroSlot"></div>
         <div class="hero__copy">
-          <p class="hero__tag hero__in"><span class="dot" aria-hidden="true"></span>Mubasshir Ahin · CSE at AUST, Dhaka</p>
-          <h1 class="hero__title" id="heroTitle">I build <em class="rotor" id="rotor">full&#8209;stack web apps</em> and study computer science.</h1>
+          <p class="kicker hero__in"><i class="pulse" aria-hidden="true"></i>Open to internships and web projects</p>
+          <p class="hero__title" id="heroTitle">I build <em class="rotor" id="rotor">full&#8209;stack web apps</em> that real people log into every day.</p>
           <p class="hero__lead hero__in">
-            A campus app with 2,800+ students on it, plus rental listings, tutor matching
-            and tour-guide booking, built with React, Node, Laravel and SQL. Away from the keyboard I photograph
-            the city and solve the cube in under 30 seconds.
+            CSE student at AUST, Dhaka. My campus app AUSTWise is live for AUST students, and I've
+            shipped rental, tutoring and tour-booking platforms with React, Node, Laravel and SQL.
           </p>
           <div class="hero__actions hero__in">
-            <a class="btn btn--primary" href="#projects">
-              See projects
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
+            <a class="btn btn--accent" href="#work" data-cursor="Scroll">
+              See the work
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
             </a>
-            <a class="btn btn--ghost" href="https://github.com/mubasshirahin" target="_blank" rel="noopener">
+            <a class="btn btn--line" href="https://github.com/mubasshirahin" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
               GitHub
             </a>
           </div>
+          <dl class="spec hero__in">
+            <div><dt>Codeforces rating</dt><dd><b data-count="983">983</b></dd></div>
+            <div><dt>Solved on Codeforces</dt><dd><b data-count="377">377</b></dd></div>
+            <div><dt>Projects shipped</dt><dd><b data-count="5">5</b></dd></div>
+            <div><dt>CGPA at AUST</dt><dd>3.63</dd></div>
+          </dl>
         </div>
-        <div class="hero__slot" id="heroSlot"></div>
-      </div>
-
-      <div class="container">
-        <dl class="stats hero__in">
-          <div class="stat"><dt>Students on AUSTWise</dt><dd><b data-count="2800">2800</b>+</dd></div>
-          <div class="stat"><dt>Solved on Codeforces</dt><dd><b data-count="377">377</b></dd></div>
-          <div class="stat"><dt>Projects shipped</dt><dd><b data-count="5">5</b></dd></div>
-          <div class="stat"><dt>3×3 cube solve</dt><dd>&lt;<b data-count="30">30</b>s</dd></div>
-        </dl>
       </div>
 
       <a class="scroll-cue" id="scrollCue" href="#about">
-        <span class="scroll-cue__line"><i></i></span>
-        scroll — the figure rebuilds itself
+        <span class="scroll-cue__box"><i></i></span>
+        scroll to explore
       </a>
     </section>
 
     <!-- 02 ABOUT -->
     <section class="chapter" id="about" data-shape="camera" data-label="Behind the lens">
-      <div class="container">
-        <div class="chapter__col">
-          <p class="eyebrow">02 / About</p>
+      <div class="chapter__inner">
+        <header class="chapter__head">
+          <p class="eyebrow">02 <span>/ about</span></p>
           <h2 class="h2" data-split>A CSE student who also carries a <em>camera</em></h2>
-          <p class="lead" data-split>
-            I study Computer Science and Engineering at Ahsanullah University of Science
-            and Technology. Most of my time goes into coursework, problem solving and
-            building web apps end to end, from the database to the page.
+        </header>
+        <p class="lead" data-split>
+          I study Computer Science and Engineering at Ahsanullah University of Science
+          and Technology. Most of my time goes into coursework, problem solving and
+          building web apps end to end, from the database to the page.
+        </p>
+
+        <div class="about reveal">
+          <figure class="about__portrait" data-tiles data-cursor="Hi">
+            <img src="assets/img/avatar.jpg" alt="Mubasshir Ahin holding a camera" width="1000" height="750" loading="lazy" />
+            <figcaption>fr. 000 · self</figcaption>
+          </figure>
+          <p class="muted">
+            Depending on the day I'm the loud one at the party or the quiet one in the
+            corner. When I'm not coding you'll find me taking photos, hanging out with
+            friends or planning the next trip out of Dhaka.
           </p>
+        </div>
 
-          <div class="about__row reveal">
-            <div class="about__portrait" data-tiles><img src="assets/img/avatar.jpg" alt="Mubasshir Ahin holding a camera" width="1000" height="750" loading="lazy" /></div>
-            <p class="muted">
-              Depending on the day I'm the loud one at the party or the quiet one in the
-              corner. When I'm not coding you'll find me taking photos, hanging out with
-              friends or planning the next trip out of Dhaka.
-            </p>
+        <dl class="facts reveal">
+          <div><dt>Studying</dt><dd>BSc in CSE, AUST</dd></div>
+          <div><dt>Based in</dt><dd>Dhaka, Bangladesh</dd></div>
+          <div><dt>Outside code</dt><dd>Photography, cubing</dd></div>
+        </dl>
+
+        <div class="edu reveal" data-beat="cap" data-label="Still in class">
+          <div class="edu__head">
+            <h3>Education</h3>
+            <a class="link" href="education.html">Full record ↗</a>
           </div>
-
-          <dl class="facts reveal">
-            <div><dt>Studying</dt><dd>BSc in CSE, AUST</dd></div>
-            <div><dt>Based in</dt><dd>Dhaka, Bangladesh</dd></div>
-            <div><dt>Outside code</dt><dd>Photography, cubing</dd></div>
-          </dl>
-
-          <div class="edu-list reveal" data-beat="cap" data-label="Still in class">
-            <div class="edu-list__head">
-              <h3>Education</h3>
-              <a class="link" href="education.html">Full record →</a>
-            </div>
-            <ol>
-              <li><div><strong>BSc in Computer Science and Engineering</strong><span>Ahsanullah University of Science and Technology</span></div><em>Ongoing</em></li>
-              <li><div><strong>Higher Secondary Certificate</strong><span>Govt. City College, Chattogram · Science</span></div><em>GPA 5.00</em></li>
-              <li><div><strong>Secondary School Certificate</strong><span>Halishahar Cantonment Public School and College · Science</span></div><em>GPA 5.00</em></li>
-            </ol>
-          </div>
+          <ol>
+            <li><div><strong>BSc in Computer Science and Engineering</strong><span>Ahsanullah University of Science and Technology</span></div><em>Ongoing</em></li>
+            <li><div><strong>Higher Secondary Certificate</strong><span>Govt. City College, Chattogram · Science</span></div><em>GPA 5.00</em></li>
+            <li><div><strong>Secondary School Certificate</strong><span>Halishahar Cantonment Public School and College · Science</span></div><em>GPA 5.00</em></li>
+          </ol>
         </div>
       </div>
     </section>
 
-    <!-- 03 PROJECTS (pinned, sideways) -->
-    <section class="projects-pin" id="projects">
-      <div class="projects-pin__intro">
-        <p class="eyebrow">03 / Projects</p>
-        <h2 class="h2">Things I've <em>built</em></h2>
-        <p class="projects-pin__note">Full-stack apps and a game from 2025 and 2026, most of them started as course projects at AUST and kept growing. Keep scrolling, the figure rebuilds itself for each one.</p>
-        <p class="projects-pin__count"><span id="projNo">01</span> / 05</p>
-      </div>
+    <!-- 03 WORK: cards stack as you scroll -->
+    <section class="chapter" id="work" data-shape="rocket" data-label="Things I've shipped">
+      <div class="chapter__inner chapter__inner--wide">
+        <header class="chapter__head">
+          <p class="eyebrow">03 <span>/ work</span></p>
+          <h2 class="h2" data-split>Things I've <em>built</em></h2>
+        </header>
+        <p class="lead" data-split>Full-stack apps and a game from 2025 and 2026. Most started as course projects at AUST and kept growing. Keep scrolling, the cards stack and the figure rebuilds itself for each one.</p>
 
-      <div class="ptrack" id="ptrack">
-        <article class="panel" data-shape="cap" data-label="AUSTWise">
-          <div class="panel__media" data-tiles><span class="panel__flag">Live · 2,800+ members</span><img src="assets/img/projects/austwise-landing.jpg" alt="AUSTWise landing page: Everything you need to ace your semester" width="1280" height="800" loading="lazy" /></div>
-          <div class="panel__body">
-            <p class="panel__meta"><span class="panel__no">P.01</span>React 19 · Node.js · PostgreSQL · WebSockets · PWA · 2026</p>
-            <h3>AUSTWise</h3>
-            <p>A campus companion for AUST students, because one semester shouldn't need twelve tabs. Routines, a CGPA lab, a question-bank analyzer that turns past papers into a study plan, floor-by-floor campus maps, real-time chat and a gaming lobby. Installs as a PWA, ships with 23 themes.</p>
-            <p class="panel__links"><a class="link" href="https://austwise.vercel.app" target="_blank" rel="noopener">Open the app ↗</a><a class="link" href="https://github.com/mubasshirahin/AUSTWise" target="_blank" rel="noopener">GitHub ↗</a></p>
-          </div>
-        </article>
+        <div class="work" id="workList">
+          <article class="card" style="--i:0" data-beat="cap" data-label="AUSTWise">
+            <a class="card__media" data-tiles data-cursor="Open" href="https://austwise.vercel.app" target="_blank" rel="noopener" aria-label="Open AUSTWise">
+              <img src="assets/img/projects/austwise-landing.jpg" alt="AUSTWise landing page: Everything you need to ace your semester" width="1280" height="800" loading="lazy" />
+              <span class="card__flag"><i class="pulse"></i>Live · installable PWA</span>
+            </a>
+            <div class="card__body">
+              <p class="card__meta"><b>P.01</b><span>2026</span></p>
+              <h3>AUSTWise</h3>
+              <p>A campus companion for AUST students, because one semester shouldn't need twelve tabs. Routines, a CGPA lab, a question-bank analyzer that turns past papers into a study plan, campus maps, real-time chat and a gaming lobby. Installs as a PWA, ships with 23 themes.</p>
+              <p class="chips">React 19 · Node.js · PostgreSQL · WebSockets · PWA</p>
+              <p class="card__links"><a class="link" href="https://austwise.vercel.app" target="_blank" rel="noopener">Open the app ↗</a><a class="link" href="https://github.com/mubasshirahin/AUSTWise" target="_blank" rel="noopener">GitHub ↗</a></p>
+            </div>
+          </article>
 
-        <article class="panel" data-shape="house" data-label="To-Let Mama">
-          <div class="panel__media" data-tiles><img src="assets/img/projects/tolet-hero.jpg" alt="To-Let Mama landing page with a 3D scene and the line Find what moves you" width="1280" height="720" loading="lazy" /></div>
-          <div class="panel__body">
-            <p class="panel__meta"><span class="panel__no">P.02</span>React 19 · Three.js · Laravel 13 · MySQL · Docker · 2026</p>
-            <h3>To-Let Mama</h3>
-            <p>Verified rooms and flats for bachelor students in Dhaka, where plenty of landlords say "family only". Students sign up with a university email, compare rent with utilities included, book viewings and find roommates. Owners get an analytics dashboard, admins verify identities.</p>
-            <p class="panel__links"><a class="link" href="https://github.com/mubasshirahin/ToLet-Mama" target="_blank" rel="noopener">GitHub ↗</a></p>
-          </div>
-        </article>
+          <article class="card" style="--i:1" data-beat="house" data-label="To-Let Mama">
+            <a class="card__media" data-tiles data-cursor="Code" href="https://github.com/mubasshirahin/ToLet-Mama" target="_blank" rel="noopener" aria-label="To-Let Mama on GitHub">
+              <img src="assets/img/projects/tolet-hero.jpg" alt="To-Let Mama landing page with a 3D scene and the line Find what moves you" width="1280" height="720" loading="lazy" />
+            </a>
+            <div class="card__body">
+              <p class="card__meta"><b>P.02</b><span>2026</span></p>
+              <h3>To-Let Mama</h3>
+              <p>Verified rooms and flats for bachelor students in Dhaka, where plenty of landlords say "family only". Students sign up with a university email, compare rent with utilities included, book viewings and find roommates. Owners get an analytics dashboard, admins verify identities.</p>
+              <p class="chips">React 19 · Three.js · Laravel 13 · MySQL · Docker</p>
+              <p class="card__links"><a class="link" href="https://github.com/mubasshirahin/ToLet-Mama" target="_blank" rel="noopener">GitHub ↗</a></p>
+            </div>
+          </article>
 
-        <article class="panel" data-shape="pin" data-label="WanderGuides">
-          <div class="panel__media" data-tiles><img src="assets/img/projects/wanderguides-hero.jpg" alt="WanderGuides landing page: explore the world with a local expert" width="1280" height="800" loading="lazy" /></div>
-          <div class="panel__body">
-            <p class="panel__meta"><span class="panel__no">P.03</span>React 18 · Tailwind · Socket.IO · Express · SQL Server · 2026</p>
-            <h3>WanderGuides</h3>
-            <p>Hire a local guide in Dhaka, Sylhet, Cox's Bazar or Chattogram. Book a tour package, or post a custom trip and let guides bid on it. Real-time chat, guide verification, and a serializable transaction so nobody books the same guide twice.</p>
-            <p class="panel__links"><a class="link" href="https://github.com/mubasshirahin/WanderGuides" target="_blank" rel="noopener">GitHub ↗</a></p>
-          </div>
-        </article>
+          <article class="card" style="--i:2" data-beat="pin" data-label="WanderGuides">
+            <a class="card__media" data-tiles data-cursor="Code" href="https://github.com/mubasshirahin/WanderGuides" target="_blank" rel="noopener" aria-label="WanderGuides on GitHub">
+              <img src="assets/img/projects/wanderguides-hero.jpg" alt="WanderGuides landing page: explore the world with a local expert" width="1280" height="800" loading="lazy" />
+            </a>
+            <div class="card__body">
+              <p class="card__meta"><b>P.03</b><span>2026</span></p>
+              <h3>WanderGuides</h3>
+              <p>Hire a local guide in Dhaka, Sylhet, Cox's Bazar or Chattogram. Book a tour package, or post a custom trip and let guides bid on it. Real-time chat, guide verification, and a serializable transaction so nobody books the same guide twice.</p>
+              <p class="chips">React 18 · Tailwind · Socket.IO · Express · SQL Server</p>
+              <p class="card__links"><a class="link" href="https://github.com/mubasshirahin/WanderGuides" target="_blank" rel="noopener">GitHub ↗</a></p>
+            </div>
+          </article>
 
-        <article class="panel" data-shape="book" data-label="EduConnect">
-          <div class="panel__media" data-tiles><img src="assets/img/projects/educonnect-hero.jpg" alt="EduConnect landing page: find the perfect tutor for your child" width="1280" height="800" loading="lazy" /></div>
-          <div class="panel__body">
-            <p class="panel__meta"><span class="panel__no">P.04</span>React 19 · Vite · Express · MongoDB · JWT · 2026</p>
-            <h3>EduConnect</h3>
-            <p>Home tuition matching with an admin in the middle of every match. Guardians send a request, the admin posts it, tutors apply, and a tutor is confirmed only after three demo classes. English and বাংলা, light and dark.</p>
-            <p class="panel__links"><a class="link" href="https://github.com/mubasshirahin/EduConnect" target="_blank" rel="noopener">GitHub ↗</a></p>
-          </div>
-        </article>
+          <article class="card" style="--i:3" data-beat="book" data-label="EduConnect">
+            <a class="card__media" data-tiles data-cursor="Code" href="https://github.com/mubasshirahin/EduConnect" target="_blank" rel="noopener" aria-label="EduConnect on GitHub">
+              <img src="assets/img/projects/educonnect-hero.jpg" alt="EduConnect landing page: find the perfect tutor for your child" width="1280" height="800" loading="lazy" />
+            </a>
+            <div class="card__body">
+              <p class="card__meta"><b>P.04</b><span>2026</span></p>
+              <h3>EduConnect</h3>
+              <p>Home tuition matching with an admin in the middle of every match. Guardians send a request, the admin posts it, tutors apply, and a tutor is confirmed only after three demo classes. English and বাংলা, light and dark.</p>
+              <p class="chips">React 19 · Vite · Express · MongoDB · JWT</p>
+              <p class="card__links"><a class="link" href="https://github.com/mubasshirahin/EduConnect" target="_blank" rel="noopener">GitHub ↗</a></p>
+            </div>
+          </article>
 
-        <article class="panel" data-shape="heart" data-label="Pixel Alchemist">
-          <div class="panel__media" data-tiles><img src="assets/img/projects/pixel-level2.jpg" alt="Pixel Alchemist windmill valley level with the guarded gem" width="1280" height="729" loading="lazy" /></div>
-          <div class="panel__body">
-            <p class="panel__meta"><span class="panel__no">P.05</span>C · C++ · iGraphics · OpenGL · 2025</p>
-            <h3>Pixel Alchemist</h3>
-            <p>A 2D pixel-art puzzle game. Merge Fire, Water, Earth and Air in the right order across three levels to get a lost character home. Steam clears fog, lava beats plants, and the boat guardian is not friendly.</p>
-            <p class="panel__links"><a class="link" href="https://www.youtube.com/watch?v=kd8M45eKhvQ" target="_blank" rel="noopener">Gameplay video ↗</a><a class="link" href="https://github.com/mubasshirahin/PIXEL-ALCHEMIST" target="_blank" rel="noopener">GitHub ↗</a></p>
-          </div>
-        </article>
+          <article class="card" style="--i:4" data-beat="heart" data-label="Pixel Alchemist">
+            <a class="card__media" data-tiles data-cursor="Play" href="https://www.youtube.com/watch?v=kd8M45eKhvQ" target="_blank" rel="noopener" aria-label="Pixel Alchemist gameplay video">
+              <img src="assets/img/projects/pixel-level2.jpg" alt="Pixel Alchemist windmill valley level with the guarded gem" width="1280" height="729" loading="lazy" />
+            </a>
+            <div class="card__body">
+              <p class="card__meta"><b>P.05</b><span>2025</span></p>
+              <h3>Pixel Alchemist</h3>
+              <p>A 2D pixel-art puzzle game. Merge Fire, Water, Earth and Air in the right order across three levels to get a lost character home. Steam clears fog, lava beats plants, and the boat guardian is not friendly.</p>
+              <p class="chips">C · C++ · iGraphics · OpenGL</p>
+              <p class="card__links"><a class="link" href="https://www.youtube.com/watch?v=kd8M45eKhvQ" target="_blank" rel="noopener">Gameplay video ↗</a><a class="link" href="https://github.com/mubasshirahin/PIXEL-ALCHEMIST" target="_blank" rel="noopener">GitHub ↗</a></p>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
-
-    <!-- marquee between chapters -->
-    <div class="marquee" aria-hidden="true" data-beat="bug" data-label="It's a feature" data-no="03">
-      <div class="marquee__row" id="marqueeRow">
-        <span>Write it <i></i> Break it <i></i> <em>Read the error</em> <i></i> Fix it <i></i> Ship it <i></i> <em>Fix it again</em> <i></i> </span>
-        <span>Write it <i></i> Break it <i></i> <em>Read the error</em> <i></i> Fix it <i></i> Ship it <i></i> <em>Fix it again</em> <i></i> </span>
-      </div>
-    </div>
 
     <!-- 04 PROBLEM SOLVING -->
     <section class="chapter" id="solving" data-shape="tree" data-label="Problem solving">
-      <div class="container">
-        <div class="chapter__col">
-          <p class="eyebrow">04 / Problem solving</p>
+      <div class="chapter__inner">
+        <header class="chapter__head">
+          <p class="eyebrow">04 <span>/ problem solving</span></p>
           <h2 class="h2" data-split>Trees, graphs and a lot of <em>wrong answers</em> first</h2>
-          <p class="lead" data-split>Problems solved on online judges, mostly in C++. Codeforces rating 983 and climbing, one wrong answer at a time.</p>
+        </header>
 
-          <ul class="cp__list" id="cpList" data-beat="bars" data-label="377 on Codeforces">
-            <li class="is-lead"><span>Codeforces</span><i style="--v: 100%"></i><b data-count="377">0</b></li>
-            <li><span>VJudge</span><i style="--v: 14.6%"></i><b data-count="55">0</b></li>
-            <li><span>LeetCode</span><i style="--v: 14.3%"></i><b data-count="54">0</b></li>
-            <li><span>CodeChef</span><i style="--v: 10.6%"></i><b data-count="40">0</b></li>
-            <li><span>AtCoder</span><i style="--v: 6.4%"></i><b data-count="24">0</b></li>
-          </ul>
-
-          <p class="cp__profiles reveal">
-            <a class="btn btn--small btn--ghost" href="https://codeforces.com/profile/grumpyonion" target="_blank" rel="noopener">Codeforces ↗</a>
-            <a class="btn btn--small btn--ghost" href="https://codolio.com/profile/mubasshir.ahin" target="_blank" rel="noopener">All judges on Codolio ↗</a>
-            <a class="btn btn--small btn--ghost" href="https://github.com/mubasshirahin" target="_blank" rel="noopener">GitHub ↗</a>
-          </p>
-
-          <p class="muted reveal">Practice notes live in <a class="link" href="https://github.com/mubasshirahin/Competitive-Programming" target="_blank" rel="noopener">Competitive-Programming</a>, <a class="link" href="https://github.com/mubasshirahin/DSA" target="_blank" rel="noopener">DSA</a> and <a class="link" href="https://github.com/mubasshirahin/DSA-Questions" target="_blank" rel="noopener">DSA-Questions</a>.</p>
+        <div class="readout reveal">
+          <div><b data-count="550" id="cpTotal">550</b><span>problems solved across five judges</span></div>
+          <div><b data-count="983">983</b><span>Codeforces rating, climbing one wrong answer at a time</span></div>
         </div>
+
+        <ul class="bars" id="cpList" data-beat="bars" data-label="377 on Codeforces">
+          <li class="is-lead"><span>Codeforces</span><i style="--v: 100%"></i><b data-count="377">0</b></li>
+          <li><span>VJudge</span><i style="--v: 14.6%"></i><b data-count="55">0</b></li>
+          <li><span>LeetCode</span><i style="--v: 14.3%"></i><b data-count="54">0</b></li>
+          <li><span>CodeChef</span><i style="--v: 10.6%"></i><b data-count="40">0</b></li>
+          <li><span>AtCoder</span><i style="--v: 6.4%"></i><b data-count="24">0</b></li>
+        </ul>
+
+        <p class="btn-row reveal">
+          <a class="btn btn--line btn--sm" href="https://codeforces.com/profile/grumpyonion" target="_blank" rel="noopener">Codeforces ↗</a>
+          <a class="btn btn--line btn--sm" href="https://codolio.com/profile/mubasshir.ahin" target="_blank" rel="noopener">All judges on Codolio ↗</a>
+        </p>
+
+        <p class="muted reveal">Practice notes live in <a class="link" href="https://github.com/mubasshirahin/Competitive-Programming" target="_blank" rel="noopener">Competitive-Programming</a>, <a class="link" href="https://github.com/mubasshirahin/DSA" target="_blank" rel="noopener">DSA</a> and <a class="link" href="https://github.com/mubasshirahin/DSA-Questions" target="_blank" rel="noopener">DSA-Questions</a>.</p>
       </div>
     </section>
 
+    <!-- tape between chapters -->
+    <div class="tapes" aria-hidden="true" data-beat="bug" data-label="It's a feature" data-no="04">
+      <div class="tape tape--a"><div class="tape__row" id="tapeA">
+        <span>Write it <i></i> Break it <i></i> Read the error <i></i> Fix it <i></i> Ship it <i></i> Fix it again <i></i> </span>
+        <span>Write it <i></i> Break it <i></i> Read the error <i></i> Fix it <i></i> Ship it <i></i> Fix it again <i></i> </span>
+      </div></div>
+      <div class="tape tape--b"><div class="tape__row" id="tapeB">
+        <span>git commit -m "final" <i></i> git commit -m "final final" <i></i> git commit -m "actually final" <i></i> </span>
+        <span>git commit -m "final" <i></i> git commit -m "final final" <i></i> git commit -m "actually final" <i></i> </span>
+      </div></div>
+    </div>
+
     <!-- 05 SKILLS -->
     <section class="chapter" id="skills" data-shape="code" data-label="Hello, C++">
-      <div class="container">
-        <div class="chapter__col">
-          <p class="eyebrow">05 / Skills</p>
+      <div class="chapter__inner">
+        <header class="chapter__head">
+          <p class="eyebrow">05 <span>/ skills</span></p>
           <h2 class="h2" data-split>What I <em>work</em> with</h2>
-          <p class="lead" data-split>Keyboard first, camera second, and a cube somewhere on the desk.</p>
+        </header>
+        <p class="lead" data-split>Keyboard first, camera a close second.</p>
 
-          <div class="skill-stack">
-            <article class="skill reveal">
-              <span class="skill__no">S.01</span>
-              <div>
-                <h3>Programming</h3>
-                <p>C and C++ for problem solving, Java for object-oriented work, Python for scripts.</p>
-                <p class="skill__tools">C · C++ · Java · Python</p>
-              </div>
-            </article>
-            <article class="skill reveal" data-beat="browser" data-label="localhost:4173">
-              <span class="skill__no">S.02</span>
-              <div>
-                <h3>Web development</h3>
-                <p>React on the client, Node, Express or Laravel on the server.</p>
-                <p class="skill__tools">JavaScript · TypeScript · React · Next.js · Tailwind · Node · Express · Laravel</p>
-              </div>
-            </article>
-            <article class="skill reveal" data-beat="database" data-label="SELECT * FROM me">
-              <span class="skill__no">S.03</span>
-              <div>
-                <h3>Data and tooling</h3>
-                <p>Schemas, views and procedures, and apps packaged to run the same anywhere.</p>
-                <p class="skill__tools">MySQL · SQL Server · MongoDB · Supabase · Git · Docker</p>
-              </div>
-            </article>
-          </div>
-
-          <h3 class="skills__side-title reveal" data-beat="cube" data-label="Sub-30 on the cube">Outside the code</h3>
-          <ul class="side-list">
-            <li class="reveal"><strong>Photography</strong><span>Street, portraits and travel. Expert in ruining your profile picture on a tour, and now and then taking the best one you own.</span></li>
-            <li class="reveal"><strong>Photo editing</strong><span>Grading and retouching in Lightroom and Photoshop until the colour fits the mood of the frame.</span></li>
-            <li class="reveal"><strong>Cube solving</strong><span>Sub-30 on the 3×3 with CFOP: beginner F2L, 2-look OLL and 1-look PLL.</span></li>
-            <li class="reveal" data-beat="gamepad" data-label="GG, well played"><strong>Esports</strong><span>About 1.5 years as a PUBG Mobile player for Lofty Royal Army Crew, in T2 Max and underdog T1 lobbies.</span></li>
-          </ul>
+        <div class="modules">
+          <article class="module">
+            <p class="module__no">S.01</p>
+            <h3>Programming</h3>
+            <p>C and C++ for problem solving, Java for object-oriented work, Python for scripts.</p>
+            <p class="chips">C · C++ · Java · Python</p>
+          </article>
+          <article class="module" data-beat="browser" data-label="localhost:4173">
+            <p class="module__no">S.02</p>
+            <h3>Web development</h3>
+            <p>React on the client, Node, Express or Laravel on the server.</p>
+            <p class="chips">JavaScript · TypeScript · React · Next.js · Tailwind · Node · Express · Laravel</p>
+          </article>
+          <article class="module" data-beat="database" data-label="SELECT * FROM me">
+            <p class="module__no">S.03</p>
+            <h3>Data and tooling</h3>
+            <p>Schemas, views and procedures, and apps packaged to run the same anywhere.</p>
+            <p class="chips">MySQL · SQL Server · MongoDB · PostgreSQL · Supabase · Git · Docker</p>
+          </article>
         </div>
+
+        <h3 class="subhead reveal">Outside the code</h3>
+        <ul class="side">
+          <li class="reveal"><strong>Photography</strong><span>Street, portraits and travel. Expert in ruining your profile picture on a tour, and now and then taking the best one you own.</span></li>
+          <li class="reveal"><strong>Photo editing</strong><span>Grading and retouching in Lightroom and Photoshop until the colour fits the mood of the frame.</span></li>
+        </ul>
       </div>
     </section>
 
     <!-- 06 CERTIFICATES -->
     <section class="chapter" id="certificates" data-shape="cert" data-label="The paper trail">
-      <div class="container">
-        <div class="chapter__col">
-          <p class="eyebrow">06 / Certificates</p>
+      <div class="chapter__inner">
+        <header class="chapter__head">
+          <p class="eyebrow">06 <span>/ certificates</span></p>
           <h2 class="h2" data-split>Courses I've <em>finished</em></h2>
-          <p class="lead" data-split>Open a row to see the certificate.</p>
+        </header>
+        <p class="lead" data-split>Open a row to see the certificate.</p>
 
-          <div class="cert-table" role="list">
-            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_Programming_Hero1.jpg" data-title="Python Course 2021" data-issuer="Programming Hero" data-year="2022">
-              <span class="cert-row__title">Python Course 2021</span><span class="cert-row__issuer">Programming Hero</span><span class="cert-row__year">2022</span>
-            </button>
-            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_10ms3.jpg" data-title="Mobile Photography" data-issuer="10 Minute School" data-year="2022">
-              <span class="cert-row__title">Mobile Photography</span><span class="cert-row__issuer">10 Minute School</span><span class="cert-row__year">2022</span>
-            </button>
-            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_10ms1.jpg" data-title="Wedding Photography" data-issuer="10 Minute School" data-year="2022">
-              <span class="cert-row__title">Wedding Photography</span><span class="cert-row__issuer">10 Minute School</span><span class="cert-row__year">2022</span>
-            </button>
-            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_Ghoori3.jpg" data-title="Professional Photography Business" data-issuer="Ghoori Learning" data-year="2022">
-              <span class="cert-row__title">Professional Photography Business</span><span class="cert-row__issuer">Ghoori Learning</span><span class="cert-row__year">2022</span>
-            </button>
-            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_taz_academy1.jpg" data-title="Digital Photography Quiz" data-issuer="Taj Learning Academy" data-year="2022">
-              <span class="cert-row__title">Digital Photography Quiz</span><span class="cert-row__issuer">Taj Learning Academy</span><span class="cert-row__year">2022</span>
-            </button>
-            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_10ms_spoken_english.jpg" data-title="Spoken English from Home" data-issuer="10 Minute School" data-year="2021">
-              <span class="cert-row__title">Spoken English from Home</span><span class="cert-row__issuer">10 Minute School</span><span class="cert-row__year">2021</span>
-            </button>
-            <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_Ghoori1.jpg" data-title="Basic Photography Course" data-issuer="Ghoori Learning" data-year="2021">
-              <span class="cert-row__title">Basic Photography Course</span><span class="cert-row__issuer">Ghoori Learning</span><span class="cert-row__year">2021</span>
-            </button>
-          </div>
+        <div class="certs" role="list">
+          <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_Programming_Hero1.jpg" data-title="Python Course 2021" data-issuer="Programming Hero" data-year="2022">
+            <span class="cert-row__title">Python Course 2021</span><span class="cert-row__issuer">Programming Hero</span><span class="cert-row__year">2022</span>
+          </button>
+          <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_10ms3.jpg" data-title="Mobile Photography" data-issuer="10 Minute School" data-year="2022">
+            <span class="cert-row__title">Mobile Photography</span><span class="cert-row__issuer">10 Minute School</span><span class="cert-row__year">2022</span>
+          </button>
+          <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_10ms1.jpg" data-title="Wedding Photography" data-issuer="10 Minute School" data-year="2022">
+            <span class="cert-row__title">Wedding Photography</span><span class="cert-row__issuer">10 Minute School</span><span class="cert-row__year">2022</span>
+          </button>
+          <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_Ghoori3.jpg" data-title="Professional Photography Business" data-issuer="Ghoori Learning" data-year="2022">
+            <span class="cert-row__title">Professional Photography Business</span><span class="cert-row__issuer">Ghoori Learning</span><span class="cert-row__year">2022</span>
+          </button>
+          <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_taz_academy1.jpg" data-title="Digital Photography Quiz" data-issuer="Taj Learning Academy" data-year="2022">
+            <span class="cert-row__title">Digital Photography Quiz</span><span class="cert-row__issuer">Taj Learning Academy</span><span class="cert-row__year">2022</span>
+          </button>
+          <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_10ms_spoken_english.jpg" data-title="Spoken English from Home" data-issuer="10 Minute School" data-year="2021">
+            <span class="cert-row__title">Spoken English from Home</span><span class="cert-row__issuer">10 Minute School</span><span class="cert-row__year">2021</span>
+          </button>
+          <button class="cert-row" type="button" role="listitem" data-cert="assets/img/cert_Ghoori1.jpg" data-title="Basic Photography Course" data-issuer="Ghoori Learning" data-year="2021">
+            <span class="cert-row__title">Basic Photography Course</span><span class="cert-row__issuer">Ghoori Learning</span><span class="cert-row__year">2021</span>
+          </button>
         </div>
       </div>
       <div class="cert-preview" id="certPreview" aria-hidden="true"><img src="" alt="" /></div>
     </section>
 
     <!-- 07 PHOTOS -->
-    <section class="chapter chapter--wide" id="photos" data-shape="aperture" data-label="Frames" data-place="corner">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">07 / Photos</p>
-            <h2 class="h2" data-split>Frames I <em>kept</em></h2>
-          </div>
-          <div class="section-head__note">
-            <p>Street, portraits and travel. Open a photo to see it full size, and use the arrow keys to move through them.</p>
-            <div class="gallery__controls">
-              <span class="gallery__count"><span id="shownCount">0</span> of <span id="totalCount">145</span></span>
-              <button class="btn btn--small btn--ghost" id="shuffleBtn" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-                Shuffle
-              </button>
-              <a class="btn btn--small btn--ghost" href="https://www.pexels.com/@mubasshir-ahin-292690760/" target="_blank" rel="noopener">Pexels ↗</a>
-            </div>
+    <section class="chapter" id="photos" data-shape="aperture" data-label="Frames">
+      <div class="photos__head">
+        <div>
+          <p class="eyebrow">07 <span>/ photos</span></p>
+          <h2 class="h2" data-split>Frames I <em>kept</em></h2>
+        </div>
+        <div class="photos__note">
+          <p>Street, portraits and travel. Open a photo to see it full size, and use the arrow keys to move through them.</p>
+          <div class="photos__controls">
+            <span class="photos__count"><span id="shownCount">0</span> / <span id="totalCount">145</span></span>
+            <button class="btn btn--line btn--sm" id="shuffleBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+              Shuffle
+            </button>
+            <a class="btn btn--line btn--sm" href="https://www.pexels.com/@mubasshir-ahin-292690760/" target="_blank" rel="noopener">Pexels ↗</a>
           </div>
         </div>
+      </div>
 
-        <div class="gallery" id="galleryGrid"></div>
+      <div class="gallery" id="galleryGrid"></div>
 
-        <div class="gallery__foot">
-          <button class="btn btn--ghost" id="loadMore" type="button">Load more photos</button>
-          <a class="btn btn--primary" href="https://www.pexels.com/@mubasshir-ahin-292690760/" target="_blank" rel="noopener">Free downloads on Pexels ↗</a>
-        </div>
+      <div class="photos__foot">
+        <button class="btn btn--line" id="loadMore" type="button">Load more photos</button>
+        <a class="btn btn--ink" href="https://www.pexels.com/@mubasshir-ahin-292690760/" target="_blank" rel="noopener">Free downloads on Pexels ↗</a>
       </div>
     </section>
 
-    <!-- 08 CONTACT -->
-    <section class="chapter" id="contact" data-shape="envelope" data-label="Say hello">
-      <div class="container">
-        <div class="chapter__col">
-          <p class="eyebrow">08 / Contact</p>
-          <h2 class="h2" data-split>Get in <em>touch</em></h2>
+    <!-- 08 CONTACT + 09 OUTRO: lights off -->
+    <div class="dark" id="dark">
+      <section class="chapter" id="contact" data-shape="envelope" data-label="Say hello">
+        <div class="chapter__inner">
+          <header class="chapter__head">
+            <p class="eyebrow">08 <span>/ contact</span></p>
+            <h2 class="h2" data-split>Let's build <em>something</em></h2>
+          </header>
           <p class="lead" data-split>An internship, a web project, a photo shoot, or an argument about CFOP algorithms. Email is the quickest way to reach me.</p>
-          <p class="odometer" id="odometer">You scrolled about <b id="odoMeters">0.0</b> metres to get here, roughly <b id="odoPhones">0</b> phone screens. Thanks for sticking around.</p>
 
-          <a class="contact__email reveal" href="mailto:mubasshirahin@gmail.com">mubasshirahin@gmail.com</a>
+          <a class="mail reveal" href="mailto:mubasshirahin@gmail.com" data-cursor="Write">
+            <span class="mail__text">mubasshirahin@gmail.com</span>
+            <span class="mail__arrow" aria-hidden="true">↗</span>
+          </a>
 
-          <dl class="facts reveal">
+          <dl class="facts facts--dark reveal" data-beat="clock" data-label="Dhaka, GMT+6">
             <div><dt>Phone</dt><dd><a href="tel:+8801601601569">+880 1601 601569</a></dd></div>
             <div><dt>Location</dt><dd>Dhaka, Bangladesh</dd></div>
             <div><dt>Local time</dt><dd id="contactClock">--:--</dd></div>
@@ -394,10 +423,12 @@
             <label class="field"><span>Subject</span><input type="text" name="subject" required /></label>
             <label class="field"><span>Message</span><textarea name="message" rows="4" required></textarea></label>
             <div class="form__foot">
-              <button class="btn btn--primary" type="submit">Send message</button>
+              <button class="btn btn--accent" type="submit">Send message</button>
               <p class="form__note" id="formNote" role="status"></p>
             </div>
           </form>
+
+          <p class="odometer reveal" id="odometer">You scrolled about <b id="odoMeters">0.0</b> metres to get here, roughly <b id="odoPhones">0</b> phone screens. Thanks for sticking around.</p>
 
           <ul class="socials reveal">
             <li><a href="https://github.com/mubasshirahin" target="_blank" rel="noopener">GitHub</a></li>
@@ -409,42 +440,38 @@
             <li><a href="https://www.pexels.com/@mubasshir-ahin-292690760/" target="_blank" rel="noopener">Pexels</a></li>
           </ul>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 09 OUTRO: the tiles sign their name -->
-    <section class="chapter outro" id="outro" data-shape="ma" data-label="Signed, MA">
-      <div class="container">
-        <div class="chapter__col">
-          <p class="eyebrow">09 / End of file</p>
+      <!-- 09 OUTRO: the tiles sign their name -->
+      <section class="chapter outro" id="outro" data-shape="ma" data-label="Signed, MA">
+        <div class="chapter__inner">
+          <p class="eyebrow">09 <span>/ end of file</span></p>
           <p class="outro__line" data-split>Nine tiles, one person, <em>still building.</em></p>
-          <p class="outro__sub muted">Every figure on this page was made from the same nine rectangles. So is the signature.</p>
-          <a class="btn btn--ghost outro__top" href="#home">Back to the prompt ↑</a>
+          <p class="muted">Every figure on this page was made from the same nine rectangles. So is the signature. Click the plate to shake them loose.</p>
+          <a class="btn btn--line outro__top" href="#home">Back to the prompt ↑</a>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <footer class="footer">
-    <div class="container footer__inner">
-      <span>© <span id="year">2026</span> Mubasshir Ahin</span>
-      <span>Built by hand with HTML, CSS, JavaScript and GSAP</span>
-      <span class="footer__mono">EOF · 23.81°N 90.41°E</span>
+      <footer class="footer">
+        <span>© <span id="year">2026</span> Mubasshir Ahin</span>
+        <span>Built by hand with HTML, CSS, JavaScript and GSAP</span>
+        <span class="footer__mono">EOF · 23.81°N 90.41°E</span>
+      </footer>
     </div>
-  </footer>
+  </main>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
     <div class="lightbox__top">
       <span id="lbTitle"></span>
       <span class="lightbox__count" id="lbCount"></span>
-      <button class="btn btn--small btn--ghost" id="lbClose" type="button">Close <kbd>Esc</kbd></button>
+      <button class="btn btn--line btn--sm" id="lbClose" type="button">Close <kbd>Esc</kbd></button>
     </div>
     <button class="lightbox__nav lightbox__nav--prev" id="lbPrev" type="button" aria-label="Previous image">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </button>
     <figure class="lightbox__figure"><img id="lbImage" src="" alt="" /></figure>
     <button class="lightbox__nav lightbox__nav--next" id="lbNext" type="button" aria-label="Next image">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
   </div>
 
