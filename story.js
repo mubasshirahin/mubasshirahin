@@ -429,7 +429,6 @@
   const heroSlot = $("#heroSlot");
   const projNo = $("#projNo");
   const stageFile = $("#stageFile");
-  const stageFrame = $("#stageFrame");
   const hudCells = $$("#hud i");
   if (!stage || !tilesG) return;
 
@@ -638,11 +637,6 @@
     backdrop.style.opacity = clamp01((220 - size) / 80);
     const big = clamp01((size - 200) / 80);
     caption.style.opacity = (big * (0.2 + 0.8 * Math.abs(1 - 2 * m)) * intro.p).toFixed(3);
-    // the viewfinder pulls out of focus while the tiles rebuild
-    if (stageFrame) {
-      stageFrame.style.opacity = (big * intro.p * (1 - bump * 0.5)).toFixed(3);
-      stageFrame.style.transform = `scale(${(1 + bump * 0.08 + (1 - intro.p) * 0.2).toFixed(4)})`;
-    }
 
     const now = m < 0.5 ? a : b;
     if (now.label !== lastLabel) {

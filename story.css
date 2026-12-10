@@ -32,44 +32,6 @@
   opacity: 0;
 }
 
-/* viewfinder crop marks around the figure */
-.stage__frame {
-  position: absolute;
-  inset: -7%;
-  opacity: var(--frame, 1);
-}
-
-.stage__frame i {
-  position: absolute;
-  width: 34px;
-  height: 34px;
-  border: 0 solid var(--text-3);
-}
-
-.stage__frame i:nth-child(1) {
-  top: 0;
-  left: 0;
-  border-width: 2px 0 0 2px;
-}
-
-.stage__frame i:nth-child(2) {
-  top: 0;
-  right: 0;
-  border-width: 2px 2px 0 0;
-}
-
-.stage__frame i:nth-child(3) {
-  bottom: 0;
-  left: 0;
-  border-width: 0 0 2px 2px;
-}
-
-.stage__frame i:nth-child(4) {
-  right: 0;
-  bottom: 0;
-  border-width: 0 2px 2px 0;
-}
-
 .stage__svg {
   position: relative;
   display: block;
