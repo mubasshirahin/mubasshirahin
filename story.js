@@ -393,6 +393,20 @@
         c(352, 48, 6, MUT),
       ],
     },
+    // the signature: the same nine tiles spell MA
+    ma: {
+      tiles: [
+        t(82, 200, 22, 150, 11, 0, INK),
+        t(188, 200, 22, 150, 11, 0, INK),
+        t(108, 168, 104, 22, 11, 55.5, INK),
+        t(162, 168, 104, 22, 11, -55.5, INK),
+        t(250, 200, 150, 22, 11, -70.35, INK),
+        t(300, 200, 150, 22, 11, 70.35, INK),
+        t(275, 228, 60, 18, 4, 0, ACC),
+        c(350, 268, 18, ACC),
+        t(205, 316, 280, 6, 3, 0, MUT),
+      ],
+    },
   };
 
   // each tile drifts its own way while a shape dissolves into the next
@@ -414,6 +428,9 @@
   const captionLabel = $("#stageLabel");
   const heroSlot = $("#heroSlot");
   const projNo = $("#projNo");
+  const stageFile = $("#stageFile");
+  const stageFrame = $("#stageFrame");
+  const hudCells = $$("#hud i");
   if (!stage || !tilesG) return;
 
   const NS = "http://www.w3.org/2000/svg";
@@ -602,6 +619,12 @@
       el.setAttribute("transform", `rotate(${rot.toFixed(2)} ${cx.toFixed(2)} ${cy.toFixed(2)})`);
       el.setAttribute("fill", fill);
       el.setAttribute("opacity", (lerp(p.o, q.o, m) * intro.p).toFixed(3));
+      // the nav HUD mirrors every tile's colour
+      const cell = hudCells[k];
+      if (cell) {
+        cell.style.backgroundColor = fill;
+        cell.style.opacity = Math.max(0.18, lerp(p.o, q.o, m)).toFixed(2);
+      }
     }
 
     edges.style.opacity = lerp(A.edges || 0, B.edges || 0, m) * intro.p * (1 - bump * 0.6);
@@ -613,13 +636,20 @@
     stage.style.transform = `translate(${(cx - size / 2).toFixed(1)}px, ${(cy - size / 2).toFixed(1)}px) scale(${(size / 400).toFixed(4)})`;
 
     backdrop.style.opacity = clamp01((220 - size) / 80);
-    caption.style.opacity = (clamp01((size - 200) / 80) * (0.2 + 0.8 * Math.abs(1 - 2 * m)) * intro.p).toFixed(3);
+    const big = clamp01((size - 200) / 80);
+    caption.style.opacity = (big * (0.2 + 0.8 * Math.abs(1 - 2 * m)) * intro.p).toFixed(3);
+    // the viewfinder pulls out of focus while the tiles rebuild
+    if (stageFrame) {
+      stageFrame.style.opacity = (big * intro.p * (1 - bump * 0.5)).toFixed(3);
+      stageFrame.style.transform = `scale(${(1 + bump * 0.08 + (1 - intro.p) * 0.2).toFixed(4)})`;
+    }
 
     const now = m < 0.5 ? a : b;
     if (now.label !== lastLabel) {
       lastLabel = now.label;
       captionNo.textContent = now.no;
       captionLabel.textContent = now.label;
+      if (stageFile) stageFile.textContent = now.shape + ".fig";
     }
     if (projNo && now.panel != null && now.panel !== lastPanel) {
       lastPanel = now.panel;
@@ -714,6 +744,109 @@
   }
 
   /* ---------------------------------------------------------
+     Hero: one word keeps recompiling itself
+     --------------------------------------------------------- */
+  const rotor = $("#rotor");
+  if (rotor && !reduced) {
+    const words = (rotor.dataset.words || "full‑stack web apps|campus tools|pixel‑art games|rental platforms|booking systems").split("|");
+    let w = 0;
+    const swap = () => {
+      const from = words[w];
+      w = (w + 1) % words.length;
+      const to = words[w];
+      const len = Math.max(from.length, to.length);
+      const state = { p: 0 };
+      rotor.classList.add("is-decoding");
+      gsap.to(state, {
+        p: 1,
+        duration: 0.9,
+        ease: "power2.inOut",
+        onUpdate: () => {
+          const keep = Math.floor(state.p * len);
+          let out = "";
+          for (let i = 0; i < len; i++) {
+            const ch = i < keep ? to[i] : from[i];
+            if (ch === undefined) continue;
+            out += i < keep || ch === " " ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+          }
+          rotor.textContent = out;
+        },
+        onComplete: () => {
+          rotor.textContent = to;
+          rotor.classList.remove("is-decoding");
+        },
+      });
+    };
+    let timer = setInterval(swap, 3200);
+    document.addEventListener("visibilitychange", () => {
+      clearInterval(timer);
+      if (!document.hidden) timer = setInterval(swap, 3200);
+    });
+  }
+
+  /* ---------------------------------------------------------
+     Hero stats count up once
+     --------------------------------------------------------- */
+  $$(".stat b[data-count]").forEach((b) => {
+    const end = Number(b.dataset.count);
+    const fmt = (v) => Math.round(v).toLocaleString("en-US");
+    b.textContent = fmt(end);
+    if (reduced) return;
+    const counter = { v: 0 };
+    b.textContent = "0";
+    gsap.to(counter, { v: end, duration: 1.6, ease: "power3.out", delay: 0.5, onUpdate: () => (b.textContent = fmt(counter.v)) });
+  });
+
+  /* ---------------------------------------------------------
+     Chapter rail follows the reader
+     --------------------------------------------------------- */
+  const railLinks = $$("#rail a[data-for]");
+  const railSecs = railLinks.map((l) => document.getElementById(l.dataset.for));
+  let railOn = -1;
+  // live rects stay right even while the projects section is pinned
+  const updateRail = () => {
+    const mid = window.innerHeight * 0.55;
+    let on = 0;
+    railSecs.forEach((sec, k) => {
+      if (sec && sec.getBoundingClientRect().top <= mid) on = k;
+    });
+    if (on === railOn) return;
+    railOn = on;
+    railLinks.forEach((l, k) => l.classList.toggle("is-active", k === on));
+  };
+  if (railLinks.length) {
+    ScrollTrigger.create({ start: 0, end: "max", onUpdate: updateRail, onRefresh: updateRail });
+  }
+
+  /* ---------------------------------------------------------
+     Tile reveal: images uncover through the same 3×3 grid
+     the figure is made of
+     --------------------------------------------------------- */
+  const tileMasks = new Map();
+  if (!reduced) {
+    $$("[data-tiles]").forEach((el) => {
+      const mask = document.createElement("span");
+      mask.className = "tmask";
+      mask.setAttribute("aria-hidden", "true");
+      for (let k = 0; k < 9; k++) mask.appendChild(document.createElement("i"));
+      el.appendChild(mask);
+      tileMasks.set(el, $$("i", mask));
+    });
+  }
+  const TILE_OUT = { scale: 0, rotate: 90, ease: "power2.inOut", stagger: { grid: [3, 3], from: "random", amount: 0.5 } };
+
+  tileMasks.forEach((cells, el) => {
+    if (el.closest(".panel")) return; // panels are handled with the pinned track
+    gsap.set(cells, { scale: 1, rotate: 0 });
+    ScrollTrigger.create({
+      trigger: el,
+      start: "top 85%",
+      once: true,
+      onEnter: () => gsap.to(cells, { ...TILE_OUT, duration: 0.6 }),
+    });
+  });
+
+  /* ---------------------------------------------------------
      Skills: cards flip up, tools pop in as chips
      --------------------------------------------------------- */
   $$(".skill .skill__tools").forEach((p) => {
@@ -771,8 +904,8 @@
       onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.08 }),
     });
 
-    if ($(".cert-table--story")) gsap.set(".cert-table--story .cert-row", { opacity: 0, x: -24 });
-    ScrollTrigger.batch(".cert-table--story .cert-row", {
+    if ($(".cert-table")) gsap.set(".cert-table .cert-row", { opacity: 0, x: -24 });
+    ScrollTrigger.batch(".cert-table .cert-row", {
       start: "top 92%",
       once: true,
       onEnter: (batch) => gsap.to(batch, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out", stagger: 0.06 }),
@@ -838,15 +971,16 @@
           }
         );
       });
-      // each screenshot "loads" top to bottom as its panel slides in
+      // each screenshot uncovers tile by tile as its panel slides in
       $$(".panel__media", track).forEach((media) => {
+        const cells = tileMasks.get(media);
+        if (!cells) return;
         gsap.fromTo(
-          media,
-          { clipPath: "inset(0% 0% 100% 0% round 8px)" },
+          cells,
+          { scale: 1, rotate: 0 },
           {
-            clipPath: "inset(0% 0% 0% 0% round 8px)",
-            ease: "none",
-            scrollTrigger: { trigger: media.closest(".panel"), containerAnimation: tween, start: "left 100%", end: "left 62%", scrub: true },
+            ...TILE_OUT,
+            scrollTrigger: { trigger: media.closest(".panel"), containerAnimation: tween, start: "left 96%", end: "left 58%", scrub: true },
           }
         );
       });
@@ -867,6 +1001,15 @@
     return () => {
       pinST = null;
     };
+  });
+
+  // small screens: projects stack, screenshots uncover once
+  mm.add("(max-width: 899px)", () => {
+    tileMasks.forEach((cells, el) => {
+      if (!el.closest(".panel")) return;
+      gsap.set(cells, { scale: 1, rotate: 0 });
+      ScrollTrigger.create({ trigger: el, start: "top 85%", once: true, onEnter: () => gsap.to(cells, { ...TILE_OUT, duration: 0.6 }) });
+    });
   });
 
   /* ---------------------------------------------------------

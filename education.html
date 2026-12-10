@@ -13,28 +13,28 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f0f0e'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23ece8e0' text-anchor='middle'%3EMA%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="story.css" />
   <link rel="stylesheet" href="education.css" />
 </head>
-<body>
+<body class="story">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="nav" id="nav">
     <div class="nav__inner">
       <a class="brand" href="index.html" aria-label="Mubasshir Ahin, home">
-        <span class="brand__mark" aria-hidden="true">MA</span>
+        <span class="hud" id="hud" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <span class="brand__name">Mubasshir Ahin</span>
+        <span class="brand__path" aria-hidden="true">~/education</span>
       </a>
 
       <nav class="nav__links" id="navLinks" aria-label="Main">
-        <a href="index.html#about">About</a>
-        <a href="index.html#projects">Projects</a>
-        <a href="index.html#skills">Skills</a>
-        <a href="education.html" aria-current="page">Education</a>
-        <a href="index.html#certificates">Certificates</a>
-        <a href="index.html#photos">Photos</a>
+        <a href="index.html#about"><span>02</span>About</a>
+        <a href="index.html#projects"><span>03</span>Projects</a>
+        <a href="index.html#skills"><span>05</span>Skills</a>
+        <a href="education.html" aria-current="page"><span>↗</span>Education</a>
+        <a href="index.html#photos"><span>07</span>Photos</a>
       </nav>
 
       <div class="nav__end">
@@ -51,6 +51,7 @@
   <div class="stage" id="stage" aria-hidden="true">
     <div class="stage__inner" id="stageInner">
       <span class="stage__backdrop" id="stageBackdrop"></span>
+      <span class="stage__frame" id="stageFrame"><i></i><i></i><i></i><i></i></span>
       <svg class="stage__svg" viewBox="0 0 400 400">
         <g class="stage__edges" id="stageEdges">
           <line x1="200" y1="110" x2="130" y2="200" /><line x1="200" y1="110" x2="270" y2="200" />
@@ -59,7 +60,7 @@
         </g>
         <g id="stageTiles"></g>
       </svg>
-      <p class="stage__caption" id="stageCaption"><span id="stageNo">01</span><span id="stageLabel">Hello, world</span></p>
+      <p class="stage__caption" id="stageCaption"><span id="stageNo">01</span><span id="stageLabel">Hello, world</span><span class="stage__file" id="stageFile">cap.fig</span></p>
     </div>
   </div>
 
@@ -68,8 +69,8 @@
     <section class="hero edu-story-hero" id="overview">
       <div class="container hero__grid">
         <div class="hero__copy">
-          <p class="eyebrow hero__in">Education</p>
-          <h1 class="hero__title" id="heroTitle">Computer Science and Engineering at AUST</h1>
+          <p class="hero__tag hero__in"><span class="dot" aria-hidden="true"></span>Academic record · AUST, Dhaka</p>
+          <h1 class="hero__title" id="heroTitle">Computer Science and <em>Engineering</em> at AUST</h1>
           <p class="hero__lead hero__in">
             A degree in progress at Ahsanullah University of Science and Technology,
             GPA 5.00 in both HSC and SSC before it, and a lot of late nights spent
@@ -95,7 +96,7 @@
     <section class="chapter" id="timeline" data-shape="steps" data-label="One step at a time">
       <div class="container">
         <div class="chapter__col chapter__col--wide">
-          <p class="eyebrow">Chapter 02 · Timeline</p>
+          <p class="eyebrow">02 / Timeline</p>
           <h2 class="h2" data-split>From school to university</h2>
           <p class="lead" data-split>Three institutions, newest first.</p>
 
@@ -139,7 +140,7 @@
     <section class="chapter" id="coursework" data-shape="chip" data-label="The fundamentals">
       <div class="container">
         <div class="chapter__col chapter__col--wide">
-          <p class="eyebrow">Chapter 03 · Coursework</p>
+          <p class="eyebrow">03 / Coursework</p>
           <h2 class="h2" data-split>What I'm studying</h2>
           <p class="lead" data-split>The courses that shape how I think about software. Not always glamorous, but this is where the fundamentals live.</p>
 
@@ -161,7 +162,7 @@
     <section class="chapter" id="certifications" data-shape="cert" data-label="The paper trail">
       <div class="container">
         <div class="chapter__col">
-          <p class="eyebrow">Chapter 04 · Certificates</p>
+          <p class="eyebrow">04 / Certificates</p>
           <h2 class="h2" data-split>Outside the classroom</h2>
           <p class="lead" data-split>Six courses in photography, editing and Python. Open a row to see the certificate.</p>
 
@@ -197,7 +198,7 @@
     <section class="chapter" id="next" data-shape="prompt" data-label="Back to building">
       <div class="container">
         <div class="chapter__col">
-          <p class="eyebrow">Chapter 05 · Next</p>
+          <p class="eyebrow">05 / Next</p>
           <h2 class="h2" data-split>Want to see what all this turned into?</h2>
           <p class="lead" data-split>Six projects, from rental listings to a pixel-art game, built alongside the coursework.</p>
           <div class="hero__actions reveal">
@@ -212,7 +213,7 @@
     <div class="container footer__inner">
       <span>© <span id="year">2026</span> Mubasshir Ahin</span>
       <span>Built by hand with HTML, CSS, JavaScript and GSAP</span>
-      <a href="#overview">Back to top ↑</a>
+      <span class="footer__mono">EOF · 23.81°N 90.41°E</span>
     </div>
   </footer>
 

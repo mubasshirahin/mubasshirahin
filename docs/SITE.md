@@ -56,7 +56,7 @@ from `assets/vendor/`. A figure made of nine tiles stays fixed on screen and
 rebuilds itself into a new shape for each chapter. Each chapter sets its shape
 with `data-shape` (shapes are defined in `SHAPES` in `story.js`). Projects scroll
 sideways in a pinned section, and each project panel gets its own shape.
-With reduced motion turned on, the page skips the animation.
+The same nine tiles drive a few smaller pieces: the 3×3 HUD in the nav mirrors their colours live, images marked `data-tiles` uncover through a 3×3 grid, and the last chapter (`data-shape="ma"`) spells the signature. The chapter rail on wide screens follows the section under the middle of the screen. With reduced motion turned on, the page skips the animation.
 
 ## Deploy to GitHub Pages
 
@@ -113,5 +113,5 @@ powershell -ExecutionPolicy Bypass -File tools/build-images.ps1 -PhotoSource "E:
 
 ## Credits
 
-Photography and content © Mubasshir Ahin. Typefaces: Fraunces and Manrope
+Photography and content © Mubasshir Ahin. Typefaces: Instrument Serif, Geist and Geist Mono
 (Google Fonts). Icons are inline SVG.
