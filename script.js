@@ -173,24 +173,72 @@
     const py = clamp(16, window.innerHeight - certPreview.offsetHeight - 16, y - 120);
     certPreview.style.transform = `translate(${px}px, ${py}px)`;
   }
-  const hidePreview = () => certPreview && certPreview.classList.remove("is-on");
+  let previewRow = null;
+  const hidePreview = () => {
+    previewRow = null;
+    if (certPreview) certPreview.classList.remove("is-on");
+  };
 
-  certRows.forEach((row, index) => {
-    if (finePointer && certPreview) {
-      row.addEventListener("mouseenter", (e) => {
-        certPreviewImg.src = row.dataset.cert;
-        placePreview(e.clientX, e.clientY);
+  // The preview follows whatever row is under the pointer, checked on every
+  // pointer move and every scroll frame. Smooth scrolling slides rows under a
+  // still cursor, so enter/leave events alone miss rows and leave it stuck.
+  if (finePointer && certPreview && certRows.length) {
+    let px = -1;
+    let py = -1;
+    let queued = false;
+    const showRow = (row) => {
+      previewRow = row;
+      const src = row.dataset.cert;
+      if (certPreviewImg.getAttribute("src") === src) {
+        certPreview.classList.add("is-on");
+        return;
+      }
+      // wait for the new image so the last certificate never flashes up
+      certPreview.classList.remove("is-on");
+      const img = new Image();
+      img.src = src;
+      img.decode().catch(() => {}).then(() => {
+        if (previewRow !== row) return;
+        certPreviewImg.src = src;
+        placePreview(px, py);
         certPreview.classList.add("is-on");
       });
-      row.addEventListener("mousemove", (e) => placePreview(e.clientX, e.clientY));
-      row.addEventListener("mouseleave", hidePreview);
-    }
+    };
+    const sync = () => {
+      queued = false;
+      if (px < 0 || (lightbox && !lightbox.hidden)) return hidePreview();
+      const hit = document.elementFromPoint(px, py);
+      const row = hit && hit.closest(".cert-row");
+      if (!row) return previewRow && hidePreview();
+      placePreview(px, py);
+      if (row !== previewRow) showRow(row);
+    };
+    const queue = () => {
+      if (!queued) { queued = true; requestAnimationFrame(sync); }
+    };
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      px = e.clientX;
+      py = e.clientY;
+      queue();
+    }, { passive: true });
+    window.addEventListener("scroll", queue, { passive: true });
+    document.documentElement.addEventListener("mouseleave", () => { px = -1; hidePreview(); });
+    // warm the cache once the list is near, so the first hover is instant
+    const warm = new IntersectionObserver((entries) => {
+      if (!entries.some((en) => en.isIntersecting)) return;
+      warm.disconnect();
+      certRows.forEach((row) => { new Image().src = row.dataset.cert; });
+    }, { rootMargin: "600px 0px" });
+    warm.observe(certRows[0].parentElement);
+  }
+
+  certRows.forEach((row, index) => {
     row.addEventListener("click", () => {
       hidePreview();
       openLightbox(index, "cert");
     });
   });
-  window.addEventListener("scroll", hidePreview, { passive: true });
 
   const certData = certRows.map((row) => ({
     src: row.dataset.cert,
