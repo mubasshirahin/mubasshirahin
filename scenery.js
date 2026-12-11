@@ -29,7 +29,7 @@
   /* ---------- photography ---------- */
   const bokeh = Array.from({ length: 14 }, (_, i) => ({
     x: Math.random(), y: Math.random(),
-    r: rand(18, 70), z: rand(0.3, 1),
+    r: rand(14, 52), z: rand(0.3, 1),
     vx: rand(-0.00004, 0.00004), vy: rand(-0.00003, 0.00003),
     acc: i % 3 === 0,
   }));
@@ -69,7 +69,7 @@
   function spawn(i) {
     return {
       x: Math.random(), y: rand(0.12, 0.85),
-      vx: rand(0.00006, 0.00014) * (Math.random() < 0.5 ? -1 : 1),
+      vx: rand(0.00002, 0.00005) * (Math.random() < 0.5 ? -1 : 1),
       ph: Math.random() * 6.28,
       sp: SPRITES[i % SPRITES.length],
       px: 3 + (i % 2),
@@ -114,7 +114,7 @@
       const bx = b.x * W, by = b.y * H, r = b.r * (0.6 + b.z * 0.6);
       const g = ctx.createRadialGradient(bx, by, r * 0.55, bx, by, r);
       const c = b.acc ? ACC : INK;
-      const al = (b.acc ? 0.16 : 0.06) * b.z * a;
+      const al = (b.acc ? 0.11 : 0.04) * b.z * a;
       g.addColorStop(0, `rgba(${c}, ${al})`);
       g.addColorStop(0.85, `rgba(${c}, ${al * 1.6})`);
       g.addColorStop(1, `rgba(${c}, 0)`);
@@ -157,7 +157,7 @@
 
     // light meter
     if (W >= 640) {
-      const mx0 = left + w - 150, my0 = top + h - 18;
+      const mx0 = left + 14 + ctx.measureText(line).width + 28, my0 = top + h - 22;
       for (let i = -3; i <= 3; i++) ctx.fillRect(mx0 + (i + 3) * 18, my0, 1, i === 0 ? 8 : 4);
       ctx.fillStyle = `rgba(${ACC}, ${0.85 * a})`;
       ctx.fillRect(mx0 + (expo.ev + 3) * 18 - 2, my0 - 6, 5, 4);
