@@ -23,7 +23,7 @@ Then open <http://localhost:4173>.
 ├── index.html                 # Main portfolio page
 ├── styles.css                 # The whole design: tokens, layout, plate, sections, responsive rules
 ├── script.js                  # Mobile nav, gallery, lightbox, certificate preview, form
-├── story.js                   # GSAP engine: curtain, nine-tile plate, stacking work cards, tapes, cursor
+├── story.js                   # GSAP engine: curtain, nine-tile plate, stacking work cards, cursor
 ├── assets/
 │   ├── gallery-data.js        # Photo manifest (number, width, height)
 │   ├── travel-data.js         # Travel log entries

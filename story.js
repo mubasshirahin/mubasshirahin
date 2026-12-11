@@ -1,6 +1,6 @@
 /* Mubasshir Ahin — scroll story
    Nine tiles on a dark plate rebuild themselves into a new figure for every
-   chapter. Also runs the curtain, hero, stacking cards, tapes and the cursor.
+   chapter. Also runs the curtain, hero, stacking cards and the cursor.
    Needs gsap, ScrollTrigger and (optionally) Lenis. */
 (() => {
   "use strict";
@@ -1367,34 +1367,6 @@
         }
       },
     });
-  }
-
-  /* ---------------------------------------------------------
-     Tapes: run the way you scroll, faster when you scroll faster
-     --------------------------------------------------------- */
-  const tapes = [$("#tapeA"), $("#tapeB")].filter(Boolean);
-  if (tapes.length && !reduced) {
-    const loops = tapes.map((row, k) => {
-      const loop = gsap.fromTo(row, { xPercent: k ? -50 : 0 }, { xPercent: k ? 0 : -50, ease: "none", duration: k ? 30 : 22, repeat: -1, paused: true });
-      loop.totalTime(loop.duration() * 500);
-      return loop;
-    });
-    ScrollTrigger.create({
-      trigger: ".tapes",
-      start: "top bottom",
-      end: "bottom top",
-      onToggle: (self) => loops.forEach((l) => (self.isActive ? l.play() : l.pause())),
-      onUpdate: (self) => {
-        const dir = self.direction;
-        const boost = 1 + Math.min(Math.abs(self.getVelocity()) / 200, 8);
-        loops.forEach((l) => {
-          gsap.to(l, { timeScale: dir * boost, duration: 0.15, overwrite: true });
-          gsap.to(l, { timeScale: dir, duration: 1.2, ease: "power2.out", delay: 0.2 });
-        });
-      },
-    });
-    gsap.fromTo(".tape--a", { rotate: -5 }, { rotate: -1, ease: "none", scrollTrigger: { trigger: ".tapes", start: "top bottom", end: "bottom top", scrub: true } });
-    gsap.fromTo(".tape--b", { rotate: 4 }, { rotate: 0.5, ease: "none", scrollTrigger: { trigger: ".tapes", start: "top bottom", end: "bottom top", scrub: true } });
   }
 
   /* ---------------------------------------------------------

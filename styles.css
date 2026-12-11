@@ -1049,49 +1049,6 @@ html:not(.js) .dock-index { display: none; }
 html:not(.js) .bars li { --grow: 1; }
 
 /* ---------------------------------------------------------
-   Tapes
-   --------------------------------------------------------- */
-.tapes {
-  position: relative;
-  padding: 72px 0;
-  overflow: hidden;
-}
-@media (min-width: 960px) {
-  .tapes { margin-left: var(--dock); }
-}
-.tape {
-  overflow: hidden;
-  white-space: nowrap;
-  margin: 0 -4vw;
-  padding: 0 4vw;
-}
-.tape--a {
-  background: var(--acc);
-  color: var(--ink);
-  transform: rotate(-2.2deg);
-  position: relative;
-  z-index: 1;
-}
-.tape--b {
-  background: var(--dark);
-  color: var(--on-dark);
-  transform: rotate(1.6deg);
-  margin-top: -14px;
-}
-.tape__row { display: inline-flex; will-change: transform; }
-.tape__row span { display: inline-flex; align-items: center; gap: 28px; padding: 14px 14px; }
-.tape--a span {
-  font-size: clamp(26px, 3.6vw, 52px);
-  font-weight: 800;
-  font-stretch: 125%;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
-}
-.tape--b span { font-family: var(--mono); font-size: 14px; }
-.tape i { width: 12px; height: 12px; background: currentColor; border-radius: 2px; transform: rotate(45deg); flex: none; }
-.tape--b i { background: var(--acc); width: 8px; height: 8px; }
-
-/* ---------------------------------------------------------
    Skills
    --------------------------------------------------------- */
 .modules { display: grid; gap: 14px; perspective: 1200px; }
