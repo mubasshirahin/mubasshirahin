@@ -740,7 +740,10 @@
     // (60% down) and finishes as the heading reaches the top quarter
     // (side changes are decided by chapter order, not by the stop before)
     let prevSide = 0;
-    let prevSec = null;
+    // the hero counts as the chapter before the first one, so a first chapter
+    // on the right still gets a real strip to cross (below the hero), not one
+    // that starts at the top of the page and drags the figure upward
+    let prevSec = heroSlot ? heroSlot.closest("section") : null;
     $$(".chapter[data-shape]").forEach((sec) => {
       const head = sec.querySelector(".eyebrow, h2") || sec;
       const flips = sideOf(sec) !== prevSide;
