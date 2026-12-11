@@ -22,6 +22,14 @@
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  // speeds up over the first fifth, holds one steady speed, then settles over
+  // the last fifth: for long trips, where easeInOut would rush the middle
+  const glide = (t, r = 0.2) => {
+    const v = 1 / (1 - r);
+    if (t < r) return (v * t * t) / (2 * r);
+    if (t > 1 - r) return 1 - (v * (1 - t) * (1 - t)) / (2 * r);
+    return v * (t - r / 2);
+  };
   const WIDE = 960;
 
   /* ---------------------------------------------------------
@@ -686,7 +694,7 @@
           const p = easeInOut(clamp01((y - (w.y0 - w.ap)) / w.ap));
           P = { cx: from.cx, cy: lerp(from.cy, road, p), size: lerp(from.size, w.s, p) };
         } else {
-          const c = easeInOut(clamp01((y - w.y0) / (w.y1 - w.y0)));
+          const c = glide(clamp01((y - w.y0) / (w.y1 - w.y0)));
           P = { cx: lerp(from.cx, spot(w.at, w.scale, w.side).cx, c), cy: road, size: w.s };
         }
         // never below the strip: that is where the next chapter begins
@@ -861,8 +869,8 @@
 
     mouse.x += (mouse.tx - mouse.x) * 0.08;
     mouse.y += (mouse.ty - mouse.y) * 0.08;
-    const mx = Math.round(mouse.x * 2) / 2;
-    const my = Math.round(mouse.y * 2) / 2;
+    const mx = mouse.x;
+    const my = mouse.y;
     // where is the figure going to sit, and on what
     const at = placeAt(y, a, b, m, reduced ? 0 : performance.now() / 1000);
     const size = at.size;
@@ -878,7 +886,7 @@
       else gsap.to(tone, { d: want, duration: 0.5, ease: "power2.out", overwrite: true });
     }
 
-    const key = i + "|" + raw.toFixed(4) + "|" + intro.p.toFixed(3) + "|" + kick.v.toFixed(3) + "|" + tone.d.toFixed(3) + "|" + cx.toFixed(1) + "|" + cy.toFixed(1) + "|" + size.toFixed(1);
+    const key = i + "|" + raw.toFixed(4) + "|" + intro.p.toFixed(3) + "|" + kick.v.toFixed(3) + "|" + tone.d.toFixed(3) + "|" + cx.toFixed(2) + "|" + cy.toFixed(2) + "|" + size.toFixed(2);
     if (key === lastKey) return;
     const tilesDirty = key.split("|").slice(0, 5).join("|") !== lastKey.split("|").slice(0, 5).join("|");
     const ink = (hex) => (tone.d >= 1 ? hex : mix(ON_LIGHT[hex] || hex, hex, tone.d));
@@ -922,7 +930,7 @@
 
     edges.style.opacity = lerp(A.edges || 0, B.edges || 0, m) * intro.p * (1 - Math.sin(m * Math.PI) * 0.6);
 
-    stage.style.transform = `translate(${(cx - size / 2).toFixed(1)}px, ${(cy - size / 2).toFixed(1)}px) scale(${(size / 400).toFixed(4)})`;
+    stage.style.transform = `translate(${(cx - size / 2).toFixed(2)}px, ${(cy - size / 2).toFixed(2)}px) scale(${(size / 400).toFixed(4)})`;
 
     plate.style.setProperty("--detail", detail.toFixed(3));
   }
