@@ -1108,7 +1108,7 @@ html:not(.js) .bars li { --grow: 1; }
 /* off the clock: an orange band */
 .offclock {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px 28px;
   margin-top: 14px;
   padding: 26px 24px;
@@ -1117,6 +1117,7 @@ html:not(.js) .bars li { --grow: 1; }
   color: var(--dark);
 }
 .offclock__title {
+  grid-column: 1 / -1;
   font-size: clamp(24px, 2.4vw, 32px);
   font-weight: 800;
   font-stretch: 125%;
@@ -1131,7 +1132,7 @@ html:not(.js) .bars li { --grow: 1; }
 @media (max-width: 1180px) {
   .kit { grid-template-columns: 1fr; }
   .kit__card--data .kit__stack { grid-template-columns: 1fr; }
-  .offclock { grid-template-columns: 1fr 1fr; }
+  .offclock { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
   .offclock__title { grid-column: 1 / -1; }
 }
 
