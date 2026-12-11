@@ -1189,6 +1189,20 @@
     });
   }
 
+  /* About photo: click to "take" a shot, the frame counter goes up */
+  const shot = $("#aboutShot");
+  const frame = $("#aboutFrame");
+  if (shot && frame) {
+    let n = 0;
+    shot.addEventListener("click", () => {
+      n = (n + 1) % 1000;
+      frame.textContent = String(n).padStart(3, "0");
+      shot.classList.remove("is-snap");
+      void shot.offsetWidth;
+      shot.classList.add("is-snap");
+    });
+  }
+
   /* ---------------------------------------------------------
      Words light up as you read
      --------------------------------------------------------- */
