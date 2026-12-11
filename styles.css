@@ -900,6 +900,114 @@ html:not(.js) .dock-index { display: none; }
 .facts--cards dt::before { content: counter(fact, decimal-leading-zero) " / "; color: var(--acc-ink); }
 .facts--cards dd { font-size: 17px; line-height: 1.35; }
 
+/* moving bits inside the About fact cards */
+.facts.facts--cards div { position: relative; overflow: hidden; }
+.facts.facts--cards div::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: fact-sheen 6s ease-in-out infinite;
+  pointer-events: none;
+}
+.facts.facts--cards div:nth-child(2)::after { animation-delay: 2s; }
+.facts.facts--cards div:nth-child(3)::after { animation-delay: 4s; }
+.fact__note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--mute);
+}
+.fact__bar {
+  display: block;
+  height: 4px;
+  margin-top: 12px;
+  border-radius: 4px;
+  background: var(--bg-2);
+  overflow: hidden;
+}
+.fact__bar i {
+  display: block;
+  height: 100%;
+  width: 62%;
+  border-radius: inherit;
+  background: repeating-linear-gradient(-45deg, var(--acc) 0 6px, #ff8a5a 6px 12px);
+  background-size: 17px 100%;
+  animation: fact-stripes 0.8s linear infinite, fact-fill 5s var(--ease) infinite;
+}
+.fact__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3dbb78;
+  animation: fact-ping 1.8s ease-out infinite;
+}
+#factClock b { font-weight: 400; animation: fact-blink 1s steps(2, jump-none) infinite; }
+.fact__rot { height: 1.35em; overflow: hidden; }
+.fact__words { display: flex; flex-direction: column; animation: fact-words 10s cubic-bezier(0.7, 0, 0.2, 1) infinite; }
+.fact__words span { height: 1.35em; }
+.facts--cards div:hover .fact__words { animation-play-state: paused; }
+
+@keyframes fact-sheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes fact-stripes { to { background-position: 17px 0; } }
+@keyframes fact-fill { 0% { width: 8%; } 60%, 100% { width: 72%; } }
+@keyframes fact-ping {
+  0% { box-shadow: 0 0 0 0 rgba(61, 187, 120, 0.5); }
+  100% { box-shadow: 0 0 0 8px rgba(61, 187, 120, 0); }
+}
+@keyframes fact-blink { to { opacity: 0.2; } }
+@keyframes fact-words {
+  0%, 20% { transform: translateY(0); }
+  25%, 45% { transform: translateY(-1.35em); }
+  50%, 70% { transform: translateY(-2.7em); }
+  75%, 95% { transform: translateY(-4.05em); }
+  100% { transform: translateY(-5.4em); }
+}
+
+/* Education timeline: line draws in, rows slide in, dashes keep flowing */
+.edu li { transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+.edu li:nth-child(2) { transition-delay: 0.15s; }
+.edu li:nth-child(3) { transition-delay: 0.3s; }
+.edu.is-pending li { opacity: 0; transform: translateX(-14px); }
+.edu li::after {
+  width: 2px;
+  left: 5px;
+  background: repeating-linear-gradient(to bottom, var(--acc) 0 6px, transparent 6px 14px);
+  background-size: 2px 14px;
+  opacity: 0.55;
+  transform-origin: 50% 0;
+  transition: transform 0.9s var(--ease) 0.3s;
+  animation: edu-flow 0.9s linear infinite;
+}
+.edu.is-pending li::after { transform: scaleY(0); }
+.edu li em { position: relative; overflow: hidden; }
+.edu li em::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.8) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: fact-sheen 5s ease-in-out infinite;
+}
+.edu li:nth-child(2) em::after { animation-delay: 0.6s; }
+.edu li:nth-child(3) em::after { animation-delay: 1.2s; }
+@keyframes edu-flow { to { background-position: 0 14px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .facts.facts--cards div::after,
+  .fact__bar i,
+  .fact__dot,
+  #factClock b,
+  .fact__words,
+  .edu li::after,
+  .edu li em::after { animation: none; }
+  .edu li, .edu li::after { opacity: 1; transform: none; transition: none; }
+}
+
 /* ---------------------------------------------------------
    Work: cards stack
    --------------------------------------------------------- */
