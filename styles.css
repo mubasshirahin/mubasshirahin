@@ -590,6 +590,9 @@ html:not(.js) .dock-index { display: none; }
   line-height: 1.1;
   color: var(--ink);
 }
+.spec--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.spec--3 div { display: flex; flex-direction: column; }
+.spec--3 dd { margin-top: auto; }
 .spec--text dd { font-size: clamp(18px, 1.6vw, 22px); }
 .spec dd.is-acc { color: var(--acc-ink); font-size: clamp(24px, 2.2vw, 32px); }
 
@@ -647,6 +650,7 @@ html:not(.js) .dock-index { display: none; }
   .hero__slot { width: 100%; aspect-ratio: auto; height: min(56svh, calc(var(--dock) - var(--g) * 2)); }
   .hero__copy { padding-right: 4vw; }
   .spec { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .spec--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .scroll-cue { display: inline-flex; }
 }
 
