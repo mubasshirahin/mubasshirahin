@@ -209,26 +209,35 @@
   }
 
   // The scene only lives in the empty margins: anything that carries content
-  // (copy, cards, the figure plate, dark sections, nav) gets cut out of it
-  // with a soft edge, so nothing ever sits on top of text.
-  const CLEAR = ".nav, #plate, .hero__copy, .scroll-cue, .chapter__inner, .dark, .footer, .dock-index";
+  // (copy, cards, the figure plate, dark sections) gets cut out of it with a
+  // feathered edge, so nothing ever sits on top of text.
+  const CLEAR = "#plate, .hero__copy, .scroll-cue, .chapter__inner, .dark, .footer, .dock-index";
   let clearEls = [];
   function collectClear() { clearEls = [...document.querySelectorAll(CLEAR)]; }
 
+  const FEATHER = [44, 34, 26, 18, 10]; // outer to inner padding
   function cutContent() {
-    ctx.save();
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.fillStyle = "#000";
-    ctx.shadowColor = "#000";
-    ctx.shadowBlur = 28;
-    const pad = 22;
+    const zones = [];
     for (const el of clearEls) {
       const r = el.getBoundingClientRect();
-      if (!r.width || r.bottom < -pad || r.top > H + pad) continue;
+      if (!r.width || r.bottom < -50 || r.top > H + 50) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === "hidden" || +cs.opacity < 0.05) continue;
+      zones.push(r);
+    }
+    if (!zones.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+    for (const pad of FEATHER) {
       ctx.beginPath();
-      ctx.roundRect(r.left - pad, r.top - pad, r.width + pad * 2, r.height + pad * 2, 18);
+      for (const r of zones) ctx.roundRect(r.left - pad, r.top - pad, r.width + pad * 2, r.height + pad * 2, 16 + pad / 2);
       ctx.fill();
     }
+    ctx.fillStyle = "#000"; // fully clear right around the content
+    ctx.beginPath();
+    for (const r of zones) ctx.roundRect(r.left - 4, r.top - 4, r.width + 8, r.height + 8, 16);
+    ctx.fill();
     ctx.restore();
   }
 
