@@ -64,9 +64,20 @@
   const entries = (window.GALLERY_PHOTOS || []).map(([num, w, h]) => ({ num, w, h }));
   const dims = new Map(entries.map((e) => [e.num, e]));
   const photoNumbers = entries.map((e) => e.num);
-  let order = photoNumbers.slice();
+  // the opening wall: hand-picked frames first, mixed so neighbours differ in
+  // colour and subject. The first three open as the lead spread.
+  const PICKS = [
+    13, 22, 101,
+    122, 68, 142, 168, 176, 3, 113, 61, 130, 57, 42, 183, 208, 17, 222, 65, 159, 181, 202, 230, 106,
+    // second page keeps going strong before the rest of the roll
+    48, 55, 63, 74, 103, 115, 118, 123, 128, 149, 170, 177, 203, 204, 212, 246, 252,
+  ].filter((n) => dims.has(n));
+  const picked = new Set(PICKS);
+  let order = [...PICKS, ...photoNumbers.filter((n) => !picked.has(n))];
   let shown = 0;
   const PAGE_SIZE = 24;
+  const galleryLead = $("#galleryLead");
+  const LEAD = galleryLead ? 3 : 0;
 
   const loadMoreBtn = $("#loadMore");
   const shownCountEl = $("#shownCount");
@@ -77,7 +88,7 @@
   const thumbSrc = (num) => "assets/img/thumbs/photo" + pad(num, 2) + ".jpg";
   const fullSrc = (num) => "assets/img/photo" + pad(num, 2) + ".jpg";
 
-  function createItem(num, index) {
+  function createItem(num, index, big) {
     const item = document.createElement("button");
     item.type = "button";
     item.className = "masonry-item";
@@ -86,7 +97,7 @@
     const d = dims.get(num);
     const size = d ? ` width="${d.w}" height="${d.h}"` : "";
     item.innerHTML =
-      `<img src="${thumbSrc(num)}" alt="Photograph by Mubasshir Ahin, frame ${num}" loading="lazy" decoding="async"${size} />` +
+      `<img src="${big ? fullSrc(num) : thumbSrc(num)}" alt="Photograph by Mubasshir Ahin, frame ${num}" loading="${big ? "eager" : "lazy"}" decoding="async"${size} />` +
       `<span class="masonry-item__no">Fr. ${pad(num, 3)}</span>`;
 
     const img = $("img", item);
@@ -130,7 +141,15 @@
   function renderBatch() {
     if (!galleryGrid) return;
     if (useColumns && !columns.length) buildColumns();
-    const next = order.slice(shown, shown + PAGE_SIZE);
+    let room = PAGE_SIZE;
+    if (shown === 0 && LEAD) {
+      // lead spread: one large frame and two beside it
+      galleryLead.innerHTML = "";
+      order.slice(0, LEAD).forEach((num, i) => galleryLead.appendChild(createItem(num, i, i === 0)));
+      shown = LEAD;
+      room -= LEAD;
+    }
+    const next = order.slice(shown, shown + room);
     next.forEach((num, i) => placeItem(createItem(num, shown + i), num));
     shown += next.length;
     document.dispatchEvent(new CustomEvent("gallery:change"));

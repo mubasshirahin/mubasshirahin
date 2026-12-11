@@ -1254,6 +1254,38 @@ html:not(.js) .bars li { --grow: 1; }
   .photos__head { grid-template-columns: 1fr minmax(0, 520px); align-items: end; }
 }
 
+/* lead spread: the three strongest frames open the wall */
+.gallery-lead {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 12px;
+  aspect-ratio: 16 / 8.2;
+}
+.gallery-lead:empty { display: none; }
+.gallery-lead .masonry-item { height: 100%; border-radius: 14px; }
+.gallery-lead .masonry-item:first-child { grid-row: 1 / span 2; }
+.gallery-lead .masonry-item img { height: 100%; object-fit: cover; }
+.gallery-lead .masonry-item__no { opacity: 1; transform: none; }
+@media (max-width: 559px) {
+  .gallery-lead { grid-template-columns: 1fr 1fr; grid-template-rows: auto; aspect-ratio: auto; }
+  .gallery-lead .masonry-item:first-child { grid-column: 1 / -1; grid-row: auto; }
+  .gallery-lead .masonry-item { aspect-ratio: 4 / 3; }
+}
+/* a hairline between the picks and the moving columns; the bottom margin
+   leaves room for the columns' scroll drift so they never ride up into it */
+.gallery-rule {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 26px 0 84px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--mute);
+}
+.gallery-rule::before { content: ""; order: 1; flex: 1; height: 1px; background: var(--line); }
+.gallery-rule span:last-child { order: 2; }
+
 .gallery { display: flex; gap: 12px; align-items: flex-start; }
 .gallery__col { flex: 1; min-width: 0; display: grid; gap: 12px; will-change: transform; }
 .masonry-item {
