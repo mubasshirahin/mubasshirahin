@@ -1,5 +1,5 @@
 /* Mubasshir Ahin — portfolio
-   Shared by index.html and education.html. No dependencies. */
+   Used by index.html. No dependencies. */
 (() => {
   "use strict";
 

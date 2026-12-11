@@ -21,9 +21,8 @@ Then open <http://localhost:4173>.
 ```
 .
 ├── index.html                 # Main portfolio page
-├── education.html             # Academic record page
-├── styles.css                 # The whole design: tokens, layout, plate, sections, responsive rules (both pages)
-├── script.js                  # Mobile nav, gallery, lightbox, certificate preview, form (both pages)
+├── styles.css                 # The whole design: tokens, layout, plate, sections, responsive rules
+├── script.js                  # Mobile nav, gallery, lightbox, certificate preview, form
 ├── story.js                   # GSAP engine: curtain, nine-tile plate, stacking work cards, tapes, cursor
 ├── assets/
 │   ├── gallery-data.js        # Photo manifest (number, width, height)
@@ -46,13 +45,11 @@ Then open <http://localhost:4173>.
 
 ## Pages
 
-- **`index.html`** — hero, about, projects, skills, certificates, photos, travel
-  log and contact form.
-- **`education.html`** — academic summary, timeline, CSE coursework and the
-  certificate list.
+- **`index.html`** — hero, about (with education), projects, skills,
+  certificates, photos, travel log and contact form.
 
-Both pages share `styles.css`, `script.js`, `story.js` and the fonts (Archivo
-and JetBrains Mono).
+It uses `styles.css`, `script.js`, `story.js` and the fonts (Archivo and
+JetBrains Mono).
 
 The home page is a scroll story. `story.js` uses GSAP, ScrollTrigger and Lenis
 from `assets/vendor/`. A figure made of nine tiles sits in the hero under the name.
@@ -81,8 +78,7 @@ The included `.nojekyll` file tells GitHub Pages to serve the assets as-is.
 
 ## Updating content
 
-- **Text, links, socials:** edit `index.html`; education copy lives in
-  `education.html`.
+- **Text, links, socials, education:** edit `index.html`.
 - **Colors, fonts, spacing:** edit the custom properties at the top of `styles.css`.
   Tile colours on the plate are the constants at the top of the shapes block in `story.js`.
 - **Projects:** each project is an `<article class="card" data-beat="…">`
