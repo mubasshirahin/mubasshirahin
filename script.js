@@ -415,7 +415,7 @@
       }
     });
   }
-  /* ---------- travel log (data in assets/travel-data.js) ---------- */
+  /* ---------- travel log (data in assets/travel-data.js, maps in assets/travel-maps.js) ---------- */
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -431,140 +431,237 @@
       const [y, m] = String(d).split("-");
       return m ? monthFmt.format(new Date(Number(y), Number(m) - 1, 1)) : y;
     };
+    const yearOf = (d) => String(d).slice(0, 4);
     const countryOf = (t) => t.country || "Bangladesh";
+    const homeDistricts = new Set(window.HOME_DISTRICTS || []);
+    const places = window.TRAVEL_PLACES || {};
 
     // district -> trips, country -> trips
     const byDistrict = new Map();
     const byCountry = new Map();
-    (window.HOME_DISTRICTS || []).forEach((d) => byDistrict.set(d, []));
-    trips.forEach((t) => {
+    trips.forEach((t, i) => {
+      t.index = i;
       (t.districts || []).forEach((d) => byDistrict.set(d, (byDistrict.get(d) || []).concat(t)));
       byCountry.set(countryOf(t), (byCountry.get(countryOf(t)) || []).concat(t));
     });
+    const districtsSeen = new Set([...byDistrict.keys(), ...homeDistricts]);
+    const visitCount = trips.reduce((n, t) => n + 1 + (t.visits ? t.visits.length : 0), 0);
+    const firstYear = Math.min(...trips.map((t) => Number(yearOf(t.date))).concat(...trips.map((t) => (t.visits || []).map((v) => Number(yearOf(v))))));
 
     const stats = $("#travelStats");
-    [
-      ["Trips logged", String(trips.length)],
-      ["Districts", byDistrict.size + " of 64"],
-      ["Countries", String(byCountry.size)],
-    ].forEach(([label, value]) => {
-      const row = el("div");
-      row.append(el("dt", "", label), el("dd", "", value));
-      stats.appendChild(row);
-    });
+    if (stats) {
+      [
+        [String(visitCount), "trips since " + firstYear],
+        [String(districtsSeen.size), "of 64 districts"],
+        [String(byCountry.size), "countries"],
+        [String(trips.reduce((n, t) => n + (t.photos || []).length, 0)), "frames in the log"],
+      ].forEach(([value, label]) => {
+        const row = el("div");
+        row.append(el("dd", "", value), el("dt", "", label));
+        stats.appendChild(row);
+      });
+    }
 
+    /* the cards, grouped by year */
+    const cards = new Map();
+    let lastYear = null;
+    const openTrip = (t, k) => {
+      travelSet = t.photos.map((p) => ({ src: "assets/img/travel/" + p + ".jpg", title: t.place + " · " + when(t.date) }));
+      openLightbox(k, "travel");
+    };
     trips.forEach((t, i) => {
-      const li = el("li", "trip reveal");
-      const time = el("time", "trip__date", when(t.date));
-      time.dateTime = String(t.date);
-      const head = el("div", "trip__head");
-      head.append(el("span", "trip__no", "T." + String(trips.length - i).padStart(2, "0")), time);
-      const body = el("div", "trip__body");
-      body.appendChild(el("h3", "", t.place));
-      if (t.region) body.appendChild(el("span", "trip__region", t.region + (t.country ? " · " + t.country : "")));
-      if (t.note) body.appendChild(el("p", "trip__note", t.note));
-
+      const y = yearOf(t.date);
+      if (y !== lastYear) {
+        const mark = el("p", "journeys__year reveal");
+        mark.append(el("span", "", y), el("i"));
+        travelList.appendChild(mark);
+        lastYear = y;
+      }
+      const card = el("article", "journey reveal" + (i === 0 ? " journey--lead" : ""));
+      card.id = "trip-" + (trips.length - i);
       const photos = t.photos || [];
+
+      const media = el("button", "journey__media");
+      media.type = "button";
+      media.dataset.cursor = "View";
+      media.setAttribute("aria-label", "Open the photos from " + t.place);
       if (photos.length) {
-        const strip = el("div", "trip__photos");
-        photos.forEach((name, k) => {
-          const b = el("button", "trip__photo");
-          b.type = "button";
-          b.dataset.cursor = "View";
-          b.setAttribute("aria-label", "Open photo " + (k + 1) + " from " + t.place);
-          const img = el("img");
-          img.src = "assets/img/travel/thumbs/" + name + ".jpg";
-          img.alt = "";
-          img.loading = "lazy";
-          img.decoding = "async";
-          b.appendChild(img);
-          b.addEventListener("click", () => {
-            travelSet = photos.map((p) => ({ src: "assets/img/travel/" + p + ".jpg", title: t.place + " · " + when(t.date) }));
-            openLightbox(k, "travel");
-          });
-          strip.appendChild(b);
-        });
-        body.appendChild(strip);
+        const img = el("img");
+        img.src = "assets/img/travel/" + photos[0] + ".jpg";
+        img.alt = "";
+        img.loading = i < 2 ? "eager" : "lazy";
+        img.decoding = "async";
+        media.appendChild(img);
+        media.addEventListener("click", () => openTrip(t, 0));
+      }
+      media.append(el("span", "journey__count", photos.length + " frames"));
+      const pinBtn = el("span", "journey__where", countryOf(t) === "Bangladesh" ? (t.districts || []).join(" · ") : countryOf(t));
+      media.appendChild(pinBtn);
+
+      const body = el("div", "journey__body");
+      const meta = el("div", "journey__meta");
+      const time = el("time", "", when(t.date));
+      time.dateTime = String(t.date);
+      meta.append(el("span", "journey__no", "T." + String(trips.length - i).padStart(2, "0")), time);
+      if (t.country) meta.append(el("span", "journey__flag", "abroad"));
+      body.append(meta, el("h3", "journey__title", t.place));
+      if (t.region) body.appendChild(el("p", "journey__region", t.region));
+      if (t.note) body.appendChild(el("p", "journey__note", t.note));
+      if (t.visits && t.visits.length) {
+        const v = el("p", "journey__visits");
+        v.appendChild(el("span", "", "Also here"));
+        t.visits.concat(t.date).forEach((d) => v.appendChild(el("b", "", yearOf(d))));
+        body.appendChild(v);
       }
 
-      li.append(head, body);
-      travelList.appendChild(li);
+      const strip = el("div", "journey__strip");
+      const SHOW = 5;
+      photos.slice(1, SHOW + 1).forEach((name, n) => {
+        const k = n + 1;
+        const b = el("button", "journey__thumb");
+        b.type = "button";
+        b.dataset.cursor = "View";
+        b.setAttribute("aria-label", "Open photo " + (k + 1) + " from " + t.place);
+        const img = el("img");
+        img.src = "assets/img/travel/thumbs/" + name + ".jpg";
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        b.appendChild(img);
+        if (n === SHOW - 1 && photos.length > SHOW + 1) b.appendChild(el("span", "journey__more", "+" + (photos.length - SHOW - 1)));
+        b.addEventListener("click", () => openTrip(t, k));
+        strip.appendChild(b);
+      });
+      if (strip.children.length) body.appendChild(strip);
+
+      const actions = el("div", "journey__actions");
+      const show = el("button", "btn btn--line btn--sm", "Show on the map");
+      show.type = "button";
+      show.addEventListener("click", () => focusTrip(t));
+      actions.appendChild(show);
+      body.appendChild(actions);
+
+      card.append(media, body);
+      travelList.appendChild(card);
+      cards.set(t, card);
+
+      // the cover leans toward the pointer
+      if (window.matchMedia("(hover: hover)").matches) {
+        media.addEventListener("pointermove", (e) => {
+          const r = media.getBoundingClientRect();
+          media.style.setProperty("--ry", (((e.clientX - r.left) / r.width - 0.5) * 8).toFixed(2) + "deg");
+          media.style.setProperty("--rx", (((e.clientY - r.top) / r.height - 0.5) * -8).toFixed(2) + "deg");
+        });
+        media.addEventListener("pointerleave", () => { media.style.removeProperty("--rx"); media.style.removeProperty("--ry"); });
+      }
     });
 
-    /* maps (assets/bd-map.js, assets/world-map.js) */
+    const scrollToCard = (t) => {
+      const card = cards.get(t);
+      if (!card) return;
+      if (window.__lenis) window.__lenis.scrollTo(card, { offset: -110 });
+      else card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.remove("is-flash");
+      void card.offsetWidth;
+      card.classList.add("is-flash");
+    };
+
+    /* the maps */
     const frame = $("#travelMapFrame");
     const caption = $("#travelMapCaption");
-    const svgEl = (tag, attrs) => {
-      const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
-      Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
-      return n;
-    };
-    const tripLine = (list) =>
-      list.length ? list.length + (list.length === 1 ? " trip" : " trips") + ", latest " + when(list[0].date) : "home";
-
+    const hint = $("#atlasHint");
+    const placesBox = $("#atlasPlaces");
+    const tripLine = (list) => list.length + (list.length === 1 ? " trip" : " trips") + ", latest " + when(list[0].date);
     const maps = {};
     const defaults = {};
+    let current = null;
 
-    function addShape(svg, tag, attrs, name, list, key) {
-      const been = !!list;
-      const node = svgEl(tag, Object.assign({ class: been ? "is-been" : "" }, attrs));
-      const title = svgEl("title", {});
-      title.textContent = name + (been ? " · " + tripLine(list) : "");
-      node.appendChild(title);
-      node.addEventListener("mouseenter", () => (caption.textContent = name + (been ? " — " + tripLine(list) : " — not yet")));
-      node.addEventListener("mouseleave", () => (caption.textContent = defaults[key]));
-      svg.appendChild(node);
-      return node;
-    }
-
-    if (frame && window.BD_MAP) {
-      const m = window.BD_MAP;
-      const svg = svgEl("svg", { viewBox: "0 0 " + m.w + " " + m.h, class: "tmap__svg", role: "img", "aria-label": "Map of Bangladesh with the districts I have visited highlighted" });
-      m.districts.forEach((d) => addShape(svg, "path", { d: d.d }, d.name, byDistrict.get(d.name), "bd"));
-      maps.bd = svg;
-      defaults.bd = byDistrict.size + " of 64 districts so far. Hover a district to see the trips.";
-    }
-
-    if (frame && window.WORLD_MAP) {
-      const m = window.WORLD_MAP;
-      const svg = svgEl("svg", { viewBox: "0 0 " + m.w + " " + m.h, class: "tmap__svg", role: "img", "aria-label": "World map with the countries I have visited highlighted" });
-      m.countries.forEach((c) => {
-        if (c.d) addShape(svg, "path", { d: c.d }, c.name, byCountry.get(c.name), "world");
+    if (frame && window.TravelMaps && window.BD_MAP) {
+      defaults.bd = districtsSeen.size + " of 64 districts. Hover one to see the trips, click to jump to it.";
+      maps.bd = window.TravelMaps.bangladesh({
+        map: window.BD_MAP,
+        been: new Set(byDistrict.keys()),
+        home: homeDistricts,
+        onHover: (name) => {
+          if (!name) return (caption.textContent = defaults.bd);
+          const list = byDistrict.get(name);
+          caption.textContent = name + " — " + (list ? tripLine(list) : homeDistricts.has(name) ? "home" : "not yet");
+        },
+        onPick: (name) => { const list = byDistrict.get(name); if (list) scrollToCard(list[0]); },
       });
-      // frame the visited countries (2:1, never tighter than ~70° of longitude),
-      // so the map zooms out by itself as more countries are added
-      const pts = m.countries.filter((c) => byCountry.has(c.name) && c.at).map((c) => c.at);
-      let w = m.w;
-      if (pts.length) {
-        const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-        w = Math.min(m.w, Math.max(160, (Math.max(...xs) - Math.min(...xs)) * 1.8));
-        const h = Math.min(m.h, w / 2);
-        const x = Math.min(m.w - w, Math.max(0, (Math.min(...xs) + Math.max(...xs)) / 2 - w / 2));
-        const y = Math.min(m.h - h, Math.max(0, (Math.min(...ys) + Math.max(...ys)) / 2 - h / 2));
-        svg.setAttribute("viewBox", [x, y, w, h].map((v) => v.toFixed(1)).join(" "));
-        svg.style.setProperty("--zoom", (m.w / w).toFixed(2));
+    }
+
+    if (frame && window.TravelMaps && window.WORLD_MAP) {
+      const abroad = [...byCountry.keys()].filter((c) => c !== "Bangladesh" && places[c]);
+      defaults.world = byCountry.size + " countries: " + [...byCountry.keys()].join(", ") + ". Drag to spin, click one to jump to it.";
+      maps.world = window.TravelMaps.globe({
+        map: window.WORLD_MAP,
+        been: new Set(byCountry.keys()),
+        homeCountry: "Bangladesh",
+        homeAt: (window.TRAVEL_HOME && window.TRAVEL_HOME.at) || [91.83, 22.36],
+        places: abroad.map((c) => ({ name: c, at: places[c], sub: byCountry.get(c).map((t) => when(t.date)).join(" · ") })),
+        onHover: (name) => {
+          if (!name) return (caption.textContent = defaults.world);
+          const list = byCountry.get(name);
+          caption.textContent = name + " — " + (name === "Bangladesh" ? "home, " + tripLine(list) : list ? tripLine(list) : "not yet");
+        },
+        onPick: (name) => { const list = byCountry.get(name); if (list) scrollToCard(list[0]); },
+      });
+      if (placesBox) {
+        abroad.forEach((c) => {
+          const b = el("button", "atlas__place");
+          b.type = "button";
+          b.append(el("span", "", c), el("small", "", byCountry.get(c).map((t) => yearOf(t.date)).join(" · ")));
+          b.addEventListener("click", () => { maps.world.focus(places[c][0], places[c][1]); caption.textContent = c + " — " + tripLine(byCountry.get(c)); });
+          placesBox.appendChild(b);
+        });
       }
-      // a pin on every visited country, so small ones like Singapore still show
-      const pinR = w / 110;
-      m.countries.forEach((c) => {
-        if (byCountry.has(c.name) && c.at) {
-          addShape(svg, "circle", { cx: c.at[0], cy: c.at[1], r: pinR.toFixed(2) }, c.name, byCountry.get(c.name), "world").classList.add("tmap__pin");
-        }
-      });
-      maps.world = svg;
-      defaults.world = byCountry.size + " countries: " + Array.from(byCountry.keys()).join(", ") + ". Hover one to see the trips.";
     }
 
     const mapButtons = $$("[data-map]", $("#travelMap"));
+    let visible = false;
     const showMap = (key) => {
       if (!maps[key]) return;
-      frame.replaceChildren(maps[key]);
-      frame.dataset.map = key;
-      caption.textContent = defaults[key];
-      mapButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.map === key)));
-      window.ScrollTrigger && window.ScrollTrigger.refresh();
+      if (current && current !== key) maps[current].stop();
+      if (current !== key) {
+        frame.replaceChildren(maps[key].el);
+        frame.dataset.map = key;
+        caption.textContent = defaults[key];
+        current = key;
+        if (hint) hint.textContent = key === "bd" ? "move the pointer to tilt" : "drag to spin";
+        if (placesBox) placesBox.hidden = key !== "world";
+        mapButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.map === key)));
+        if (visible) maps[key].start();
+      }
     };
     mapButtons.forEach((b) => b.addEventListener("click", () => showMap(b.dataset.map)));
-    if (frame) showMap(maps.bd ? "bd" : "world");
+
+    function focusTrip(t) {
+      const atlas = $("#atlas");
+      if (atlas) {
+        if (window.__lenis) window.__lenis.scrollTo(frame, { offset: -140 });
+        else frame.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      if (t.country && maps.world && places[t.country]) {
+        showMap("world");
+        setTimeout(() => maps.world.focus(places[t.country][0], places[t.country][1]), 400);
+        caption.textContent = t.place + " — " + when(t.date);
+      } else if (maps.bd) {
+        showMap("bd");
+        setTimeout(() => (t.districts || []).forEach((d) => maps.bd.focus(d)), 500);
+      }
+    }
+
+    if (frame) {
+      showMap(maps.bd ? "bd" : "world");
+      // only animate while the map is on screen
+      new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          visible = e.isIntersecting;
+          if (!current) return;
+          visible ? maps[current].start() : maps[current].stop();
+        });
+      }, { threshold: 0.15 }).observe(frame);
+    }
   }
 })();
