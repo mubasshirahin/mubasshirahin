@@ -641,30 +641,47 @@
       const B = spot(b.at, b.scale, b.side);
       // glide between spots on a slight curve, and breathe while idle
       const lift = Math.sin(m * Math.PI);
-      let P;
-      if (a.side !== b.side) {
-        // changing sides: never cross the content. Shrink away on the old
-        // side (gone a third of the way in, before the new heading reaches
-        // it), stay hidden, then grow back on the new side.
-        const S = m < 0.5 ? A : B;
-        const k = m < 0.5 ? 1 - m / 0.35 : (m - 0.65) / 0.35;
-        P = { cx: S.cx, cy: S.cy, size: S.size * easeInOut(clamp01(k)) };
+      let P = {
+        cx: lerp(A.cx, B.cx, m) + lift * 18 * (B.cy > A.cy ? 1 : -1),
+        cy: lerp(A.cy, B.cy, m) + Math.sin(t * 0.9) * 6 * (1 - lift),
+        size: lerp(A.size, B.size, m) * (1 - lift * 0.06),
+      };
+      /* Changing sides follows a road: the empty strip between two chapters.
+         The figure slides along its own (empty) column down to that strip,
+         shrinking to fit it, travels across it to the other column while it
+         changes shape, then rises into place on the new side. The strip
+         scrolls with the page, so the figure rides inside it the whole way. */
+      const EDGE = 20;
+      const w = a.nextSw; // the next side change
+      const L = a.switch ? a : a.lastSw; // the last one
+      // rising out of the last strip into the new column, whichever stop is on
+      const rise = (Q) => {
+        if (!L || y >= L.y1 + L.lv) return Q;
+        const p = easeInOut(clamp01((y - L.y1) / L.lv));
+        return { cx: Q.cx, cy: lerp(L.mid - y, Q.cy, p), size: lerp(L.s, Q.size, p) };
+      };
+      const trip = !!w && y >= w.y0 - w.ap;
+      if (trip) {
+        // start from wherever the figure is now (short chapters may still be
+        // rising from the last strip), so the trip never jumps
+        const from = rise(b === w ? A : P);
+        const road = w.mid - y; // the strip's centre line on screen
+        if (y < w.y0) {
+          const p = easeInOut(clamp01((y - (w.y0 - w.ap)) / w.ap));
+          P = { cx: from.cx, cy: lerp(from.cy, road, p), size: lerp(from.size, w.s, p) };
+        } else {
+          const c = easeInOut(clamp01((y - w.y0) / (w.y1 - w.y0)));
+          P = { cx: lerp(from.cx, spot(w.at, w.scale, w.side).cx, c), cy: road, size: w.s };
+        }
+        // never below the strip: that is where the next chapter begins
+        P.cy = Math.min(P.cy, w.gapBot - y - EDGE - P.size / 2);
       } else {
-        P = {
-          cx: lerp(A.cx, B.cx, m) + lift * 18 * (B.cy > A.cy ? 1 : -1),
-          cy: lerp(A.cy, B.cy, m) + Math.sin(t * 0.9) * 6 * (1 - lift),
-          size: lerp(A.size, B.size, m) * (1 - lift * 0.06),
-        };
+        P = rise(P);
+        // waiting on the old side: stay clear of the next chapter coming up
+        if (w) P.cy = Math.min(P.cy, w.gapBot - y - EDGE - P.size / 2);
+        // and once on the new side, clear of the chapter it left
+        if (L) P.cy = Math.max(P.cy, L.gapTop - y + EDGE + P.size / 2);
       }
-      // hard edges: the figure belongs to its chapter. It never dips below the
-      // top of the next chapter that uses this side (it scrolls away with its
-      // own content instead), and a new figure never shows above the top of
-      // the chapter it belongs to.
-      const GAP = 28;
-      const switching = b !== a && b.switch;
-      const below = switching && m < 0.5 ? b.top : a.nextTop;
-      if (below != null) P.cy = Math.min(P.cy, below - y - GAP - P.size / 2);
-      if (switching && m >= 0.5) P.cy = Math.max(P.cy, b.top - y + GAP + P.size / 2);
       // at first it rides up with its hero slot, then takes over
       const span = Math.max(window.innerHeight * 0.3, H.cy - spot(stops[0].at, stops[0].scale, 0).cy);
       const k = easeInOut(clamp01(y / span));
@@ -699,11 +716,17 @@
     // (60% down) and finishes as the heading reaches the top quarter
     // (side changes are decided by chapter order, not by the stop before)
     let prevSide = 0;
+    let prevSec = null;
     $$(".chapter[data-shape]").forEach((sec) => {
       const head = sec.querySelector(".eyebrow, h2") || sec;
       const flips = sideOf(sec) !== prevSide;
       prevSide = sideOf(sec);
-      list.push({ pos: docTop(head) - vh * 0.25, len: vh * 0.35, shape: sec.dataset.shape, no: numberOf(sec), label: sec.dataset.label, side: sideOf(sec), top: docTop(sec), chapter: true, flips });
+      // the empty strip between the last content of the chapter before and
+      // this chapter's heading
+      const gapTop = prevSec ? docTop(prevSec) + prevSec.offsetHeight - parseFloat(getComputedStyle(prevSec).paddingBottom) : 0;
+      const gapBot = docTop(head);
+      prevSec = sec;
+      list.push({ pos: docTop(head) - vh * 0.25, len: vh * 0.35, shape: sec.dataset.shape, no: numberOf(sec), label: sec.dataset.label, side: sideOf(sec), top: docTop(sec), chapter: true, flips, gapTop, gapBot });
     });
 
     // a beat finishes forming as its element reaches the middle of the screen
@@ -722,27 +745,36 @@
       // a chapter's figure sits in the middle band, clear of the content
       // still leaving at the top and arriving at the bottom
       st.at = [st.at[0], 0.2 + st.at[1] * 0.35];
-      // a side change happens while the gap between two chapters crosses the
-      // screen: it starts as the new chapter's top edge comes in near the
-      // bottom, the figure is gone by the middle, and it is back by the time
-      // the edge is near the top
+      // a side change: the figure crosses while the strip between the two
+      // chapters moves from 80% down the screen to 25%. Before that it has
+      // ap pixels of scroll to reach the strip, after it lv to settle.
       if (st.flips) {
-        st.pos = st.top - vh * 0.15;
-        st.len = vh * 0.75;
         st.switch = true;
+        st.mid = (st.gapTop + st.gapBot) / 2;
+        st.s = Math.max(56, Math.min(geo.size, st.gapBot - st.gapTop - 40));
+        st.y0 = st.mid - vh * 0.8;
+        st.y1 = st.mid - vh * 0.25;
+        st.ap = vh * 0.45;
+        st.lv = vh * 0.45;
+        st.pos = st.y1; // the shape changes during the crossing
+        st.len = st.y1 - st.y0;
       }
     });
-    // a side change needs its whole window and a moment of calm after it:
-    // drop any beat that lands inside that
+    // the whole trip needs room: drop any beat that lands inside it
     const switches = stops.filter((st) => st.switch);
     stops = stops
-      .filter((st, i) => i === 0 || st.chapter || !switches.some((w) => st.pos > w.pos - w.len && st.pos < w.pos + vh * 0.25))
+      .filter((st, i) => i === 0 || st.chapter || !switches.some((w) => st.pos > w.y0 - w.ap && st.pos < w.y1 + w.lv))
       .sort((a, b) => a.pos - b.pos);
-    // for each stop, the top of the next chapter that switches sides
+    // for each stop, the next and the last side change
     let next = null;
     for (let i = stops.length - 1; i >= 0; i--) {
-      stops[i].nextTop = next;
-      if (stops[i].switch) next = stops[i].top;
+      stops[i].nextSw = next;
+      if (stops[i].switch) next = stops[i];
+    }
+    let last = null;
+    for (let i = 0; i < stops.length; i++) {
+      stops[i].lastSw = last;
+      if (stops[i].switch) last = stops[i];
     }
     lastKey = "";
   }
