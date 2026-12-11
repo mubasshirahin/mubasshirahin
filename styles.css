@@ -1441,7 +1441,7 @@ html:not(.js) .bars li { --grow: 1; }
 .bd3d__face--lit path {
   fill: var(--acc);
   stroke: #ffd2bf;
-  pointer-events: none;
+  cursor: pointer;
   filter: drop-shadow(0 0 6px rgba(255, 90, 31, 0.45));
 }
 .bd3d__face--lit path.is-hover, .bd3d__face--lit path.is-focus { fill: #ff7d4d; }
