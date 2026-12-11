@@ -1018,7 +1018,7 @@ html:not(.js) .bars li { --grow: 1; }
    data tools as labelled rows, and an orange band for life off the keyboard */
 .kit {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
   gap: 14px;
   perspective: 1200px;
 }
@@ -1042,42 +1042,64 @@ html:not(.js) .bars li { --grow: 1; }
 .kit__note { color: var(--mute); font-size: 15.5px; }
 
 /* S.01: one tile per language */
-.kit__langs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* the tiles fill the card, so it never ends in a blank strip */
+.kit__card--lang { grid-template-rows: auto 1fr; }
+.kit__langs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
 .kit__langs li {
-  display: grid;
-  gap: 2px;
-  padding: 14px 14px 12px;
-  border-radius: 12px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 108px;
+  padding: 13px 12px;
+  border-radius: 14px;
   background: var(--bg);
   border: 1px solid var(--line);
+  overflow: hidden;
   transition: background 0.3s, border-color 0.3s, transform 0.4s var(--ease);
 }
-.kit__langs b {
-  font-size: clamp(30px, 3vw, 40px);
-  font-weight: 800;
-  font-stretch: 125%;
+/* a file extension on top, like a tab in an editor */
+.kit__langs li::before {
+  content: attr(data-ext);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--acc-ink);
   line-height: 1;
-  letter-spacing: -0.04em;
+  margin-bottom: -6px;
+  transition: color 0.3s;
+}
+.kit__langs b {
+  font-size: clamp(26px, 2.3vw, 34px);
+  font-weight: 800;
+  font-stretch: 118%;
+  line-height: 1;
+  letter-spacing: -0.035em;
   color: var(--ink);
   transition: color 0.3s;
 }
-.kit__langs span { font-family: var(--mono); font-size: 11px; color: var(--mute); }
-.kit__langs li:hover { background: var(--ink); border-color: var(--ink); transform: rotate(-2deg) scale(1.03); }
+.kit__langs span {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.kit__langs li:hover { background: var(--ink); border-color: var(--ink); transform: translateY(-3px) rotate(-1.5deg); }
 .kit__langs li:hover b { color: var(--acc); }
 .kit__langs li:hover span { color: var(--on-dark-mute); }
+.kit__langs li:hover::before { color: var(--acc); }
 
-/* S.02 and S.03: the stack as labelled layers */
+/* S.02 and S.03: the stack as labelled layers, the tag sitting on top */
 .kit__stack { display: grid; gap: 8px; }
 .kit__layer {
+  position: relative;
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-radius: 14px;
   border: 1px dashed var(--line-2);
 }
-.kit__tag { font-family: var(--mono); font-size: 11px; color: var(--acc-ink); }
+.kit__tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; color: var(--acc-ink); }
 .kit__tag::before { content: "▸ "; }
 
 .kit__card--web { background: var(--dark); border-color: var(--dark); color: var(--on-dark); }
@@ -1087,7 +1109,37 @@ html:not(.js) .bars li { --grow: 1; }
 .kit__card--web .kit__tag { color: var(--acc); }
 .kit__card--web .kit__note { color: var(--on-dark-mute); }
 .kit__card--web .kit__layer { border-color: var(--dark-line); background: var(--dark-2); }
-.kit__card--web .kit__layer + .kit__layer { margin-left: 18px; }
+/* client and server, joined by a short wire with a pulse running down it */
+.kit__card--web .kit__stack { gap: 22px; }
+.kit__card--web .kit__layer + .kit__layer::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -23px;
+  height: 22px;
+  border-left: 1px dashed var(--acc);
+}
+.kit__card--web .kit__layer + .kit__layer::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 3px);
+  top: -23px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 10px var(--acc);
+  animation: kit-wire 1.8s var(--ease) infinite;
+}
+@keyframes kit-wire {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(16px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit__card--web .kit__layer + .kit__layer::after { animation: none; top: -14px; }
+}
 .kit__card--web .chip { background: transparent; border-color: var(--dark-line); color: var(--on-dark); }
 .kit__card--web .chip:hover { background: var(--acc); border-color: var(--acc); color: var(--dark); }
 /* a faint grid in the corner, like a blueprint */
@@ -1596,8 +1648,6 @@ html:not(.js) .bars li { --grow: 1; }
   .readout { grid-template-columns: 1fr; }
   .bars li { grid-template-columns: 86px minmax(0, 1fr) 40px; gap: 10px; font-size: 14px; }
   .kit__card { padding: 20px; }
-  .kit__layer { grid-template-columns: 1fr; gap: 6px; }
-  .kit__card--web .kit__layer + .kit__layer { margin-left: 0; }
   .offclock { grid-template-columns: 1fr; padding: 22px 20px; }
   .cert-row { grid-template-columns: minmax(0, 1fr) 44px; }
   .cert-row__issuer { grid-column: 1; grid-row: 2; }
