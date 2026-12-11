@@ -763,38 +763,9 @@ html:not(.js) .dock-index { display: none; }
 }
 .about__frame:hover .about__glare { opacity: 1; }
 .about__text p + p { margin-top: 14px; }
-.about__portrait figcaption {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: #fff;
-  background: rgba(18, 20, 18, 0.32);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: transform 0.5s var(--ease);
-}
-.about__portrait figcaption i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--acc);
-  box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.6);
-  animation: about-pin 2.2s ease-out infinite;
-}
-.about__frame:hover figcaption { transform: translateY(-3px); }
 @keyframes about-spin { to { --about-ang: 360deg; } }
-@keyframes about-pin { to { box-shadow: 0 0 0 9px rgba(255, 90, 31, 0); } }
 @media (prefers-reduced-motion: reduce) {
-  .about__frame,
-  .about__portrait figcaption i { animation: none; }
+  .about__frame { animation: none; }
   .about__frame { transform: none; }
 }
 
