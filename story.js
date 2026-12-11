@@ -1243,16 +1243,17 @@
     }
   }
 
-  /* Education: the timeline draws in once it is on screen */
-  const edu = $(".edu");
-  if (edu && !reduced && "IntersectionObserver" in window) {
-    edu.classList.add("is-pending");
-    const io = new IntersectionObserver((entries) => {
-      if (!entries[0].isIntersecting) return;
-      setTimeout(() => edu.classList.remove("is-pending"), 250);
-      io.disconnect();
-    }, { threshold: 0.35 });
-    io.observe(edu);
+  /* Education and campus roles: each timeline draws in once it is on screen */
+  if (!reduced && "IntersectionObserver" in window) {
+    document.querySelectorAll(".edu").forEach((edu) => {
+      edu.classList.add("is-pending");
+      const io = new IntersectionObserver((entries) => {
+        if (!entries[0].isIntersecting) return;
+        setTimeout(() => edu.classList.remove("is-pending"), 250);
+        io.disconnect();
+      }, { threshold: 0.35 });
+      io.observe(edu);
+    });
   }
 
   /* ---------------------------------------------------------

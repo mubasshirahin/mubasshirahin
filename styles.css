@@ -786,6 +786,7 @@ html:not(.js) .dock-index { display: none; }
   background: var(--surface);
   border: 1px solid var(--line);
 }
+.edu + .edu { margin-top: 16px; }
 .edu__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
 .edu__head h3 { font-size: 20px; font-weight: 650; font-stretch: 112%; color: var(--ink); }
 .edu li {
