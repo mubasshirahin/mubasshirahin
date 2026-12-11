@@ -1320,7 +1320,8 @@ html:not(.js) .bars li { --grow: 1; }
 }
 .masonry-item:hover .masonry-item__no,
 .masonry-item:focus-visible .masonry-item__no { opacity: 1; transform: none; }
-.photos__foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 40px; }
+/* the columns drift up to 70px on scroll, so the buttons sit clear of that */
+.photos__foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 116px; }
 
 /* ---------------------------------------------------------
    Travel log
