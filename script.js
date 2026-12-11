@@ -180,6 +180,42 @@
     }
   }
 
+  /* ---------- videos ---------- */
+  // Cards show the YouTube thumbnail; the player only loads once you hit play.
+  const filmsGrid = $("#films-grid");
+  if (filmsGrid && window.VIDEOS) {
+    const esc = (str) => String(str).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+    window.VIDEOS.forEach(([id, title, len, year, tag], i) => {
+      const card = document.createElement("article");
+      card.className = "film" + (i === 0 ? " film--lead" : "");
+      const thumb = `https://i.ytimg.com/vi/${id}/${i === 0 ? "sddefault" : "hqdefault"}.jpg`;
+      card.innerHTML =
+        `<button class="film__screen" type="button" aria-label="Play ${esc(title)}">` +
+        `<img src="${thumb}" alt="" loading="lazy" decoding="async" />` +
+        `<span class="film__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>` +
+        `<span class="film__len">${esc(len)}</span>` +
+        `</button>` +
+        `<div class="film__meta"><span class="film__tag">${esc(tag)}</span><span>${year}</span></div>` +
+        `<h3 class="film__title">${esc(title)}</h3>`;
+      const img = $("img", card);
+      // sddefault is missing on some uploads; fall back to the one every video has
+      img.addEventListener("error", () => { if (!img.src.includes("hqdefault")) img.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; });
+      $(".film__screen", card).addEventListener("click", (e) => {
+        const screen = e.currentTarget;
+        const frame = document.createElement("iframe");
+        frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
+        frame.title = title;
+        frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+        frame.allowFullscreen = true;
+        const box = document.createElement("div");
+        box.className = "film__screen is-playing";
+        box.appendChild(frame);
+        screen.replaceWith(box);
+      });
+      filmsGrid.appendChild(card);
+    });
+  }
+
   /* ---------- certificate hover preview ---------- */
   const certRows = $$(".cert-row");
   const certPreview = $("#certPreview");

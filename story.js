@@ -236,6 +236,20 @@
         z(200, 222),
       ],
     },
+    // a little player for the videos page: screen, play button, scrub bar
+    film: {
+      tiles: [
+        t(200, 180, 300, 190, 26, 0, INK),
+        c(200, 180, 96, ACC),
+        t(196, 166, 40, 13, 6.5, 36.87, BG),
+        t(196, 194, 40, 13, 6.5, -36.87, BG),
+        c(82, 112, 14, ACC),
+        t(200, 316, 300, 10, 5, 0, MUT),
+        t(130, 316, 160, 10, 5, 0, ACC),
+        c(210, 316, 26, INK),
+        z(200, 180),
+      ],
+    },
     // a ringed planet for the about chapter, head in the sky
     planet: {
       tiles: [
