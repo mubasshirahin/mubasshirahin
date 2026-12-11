@@ -1,6 +1,8 @@
-/* Background scenery: a low sun on the horizon, rolling ridge lines that keep
-   coming toward you, and a few loose tiles drifting in the sky.
-   Draws on one fixed canvas behind the page. The sun sinks as you scroll. */
+/* Background scenery, two moods on one fixed canvas behind the page.
+   Top of the page: a camera viewfinder. Frame brackets, a focus box that
+   follows the pointer and locks when it rests, soft bokeh, exposure readout.
+   Further down it fades into a pixel arcade: a scrolling star field and a few
+   pixel invaders. Click near one and it bursts into pixels. */
 (() => {
   const canvas = document.createElement("canvas");
   canvas.className = "scenery";
@@ -10,159 +12,306 @@
   if (!ctx) return;
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const css = getComputedStyle(document.documentElement);
-  const BG = css.getPropertyValue("--bg").trim() || "#eceee9";
   const INK = "18, 20, 18";
   const ACC = "255, 90, 31";
+  const MONO = '500 11px "JetBrains Mono", ui-monospace, Consolas, monospace';
 
-  let W = 0, H = 0, dpr = 1, sunX = 0.86;
-  let mx = 0, my = 0, tmx = 0, tmy = 0; // pointer, eased
-  let scrollK = 0;
+  let W = 0, H = 0, dpr = 1, navH = 64;
+  let px = -1, py = -1, lastMove = -1e9; // pointer
+  let fx = 0, fy = 0;                    // focus box, eased
+  let lock = 0;                          // 0..1 how locked the focus is
+  let mix = 0;                           // 0 = viewfinder, 1 = arcade
+  let t = 0;
 
-  const ROWS = 26;
-  const tiles = Array.from({ length: 14 }, (_, i) => ({
-    x: Math.random(),
-    y: Math.random() * 0.55,
-    s: 8 + Math.random() * 16,
-    r: Math.random() * Math.PI,
-    vr: (Math.random() - 0.5) * 0.004,
-    vy: 0.00006 + Math.random() * 0.00012,
-    z: 0.3 + Math.random() * 0.7,
-    acc: i % 5 === 0,
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ---------- photography ---------- */
+  const bokeh = Array.from({ length: 14 }, (_, i) => ({
+    x: Math.random(), y: Math.random(),
+    r: rand(18, 70), z: rand(0.3, 1),
+    vx: rand(-0.00004, 0.00004), vy: rand(-0.00003, 0.00003),
+    acc: i % 3 === 0,
   }));
+  const ISO = [100, 200, 400, 800, 1600];
+  const FSTOP = ["1.4", "1.8", "2.0", "2.8", "4.0", "5.6"];
+  const SHUT = ["1/60", "1/125", "1/250", "1/500", "1/1000"];
+  let expo = { iso: 2, f: 1, s: 2, ev: 0 };
+  let shots = 248;
+
+  /* ---------- arcade ---------- */
+  const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), z: rand(0.25, 1) }));
+  const SPRITES = [
+    [
+      "00100000100",
+      "00010001000",
+      "00111111100",
+      "01101110110",
+      "11111111111",
+      "10111111101",
+      "10100000101",
+      "00011011000",
+    ],
+    [
+      "00011000",
+      "00111100",
+      "01111110",
+      "11011011",
+      "11111111",
+      "00100100",
+      "01011010",
+      "10100101",
+    ],
+  ];
+  const invaders = Array.from({ length: 6 }, (_, i) => spawn(i));
+  const sparks = [];
+
+  function spawn(i) {
+    return {
+      x: Math.random(), y: rand(0.12, 0.85),
+      vx: rand(0.00006, 0.00014) * (Math.random() < 0.5 ? -1 : 1),
+      ph: Math.random() * 6.28,
+      sp: SPRITES[i % SPRITES.length],
+      px: 3 + (i % 2),
+      acc: i % 3 === 0,
+      dead: 0,
+    };
+  }
+
+  function burst(inv, cx, cy) {
+    const s = inv.px;
+    inv.sp.forEach((row, r) => [...row].forEach((c, k) => {
+      if (c !== "1") return;
+      sparks.push({
+        x: cx + (k - row.length / 2) * s, y: cy + (r - inv.sp.length / 2) * s,
+        vx: rand(-2.2, 2.2), vy: rand(-2.6, 1.2), life: 1, s, acc: inv.acc || Math.random() < 0.3,
+      });
+    }));
+    inv.dead = 1;
+    shots = Math.max(0, shots - 1);
+  }
+
+  function invaderPos(inv) {
+    return { x: inv.x * W, y: inv.y * H + Math.sin(t * 0.0015 + inv.ph) * 10 };
+  }
+
+  /* ---------- drawing ---------- */
+  function bracket(x, y, w, h, len, color, lw) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    for (const [cx, cy, dx, dy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) {
+      ctx.moveTo(cx, cy + dy * len); ctx.lineTo(cx, cy); ctx.lineTo(cx + dx * len, cy);
+    }
+    ctx.stroke();
+  }
+
+  function drawViewfinder(a) {
+    if (a <= 0.01) return;
+
+    // bokeh: out-of-focus lights
+    for (const b of bokeh) {
+      const bx = b.x * W, by = b.y * H, r = b.r * (0.6 + b.z * 0.6);
+      const g = ctx.createRadialGradient(bx, by, r * 0.55, bx, by, r);
+      const c = b.acc ? ACC : INK;
+      const al = (b.acc ? 0.16 : 0.06) * b.z * a;
+      g.addColorStop(0, `rgba(${c}, ${al})`);
+      g.addColorStop(0.85, `rgba(${c}, ${al * 1.6})`);
+      g.addColorStop(1, `rgba(${c}, 0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(bx, by, r, 0, 6.283); ctx.fill();
+    }
+
+    // frame brackets + rule-of-thirds ticks
+    const m = W < 640 ? 14 : 28;
+    const top = navH + m, left = m, w = W - m * 2, h = H - top - m;
+    bracket(left, top, w, h, W < 640 ? 22 : 40, `rgba(${INK}, ${0.35 * a})`, 1.5);
+    ctx.fillStyle = `rgba(${INK}, ${0.18 * a})`;
+    for (let i = 1; i < 3; i++) {
+      for (let j = 1; j < 3; j++) {
+        const gx = left + (w * i) / 3, gy = top + (h * j) / 3;
+        ctx.fillRect(gx - 6, gy - 0.5, 12, 1);
+        ctx.fillRect(gx - 0.5, gy - 6, 1, 12);
+      }
+    }
+
+    // focus box
+    const k = 1 - lock * 0.35;
+    const bw = 76 * k, bh = 54 * k;
+    const col = lock > 0.6 ? `rgba(${ACC}, ${0.9 * a})` : `rgba(${INK}, ${0.45 * a})`;
+    bracket(fx - bw / 2, fy - bh / 2, bw, bh, 10, col, 1.5);
+    ctx.fillStyle = col;
+    ctx.fillRect(fx - 4, fy - 0.5, 8, 1);
+    ctx.fillRect(fx - 0.5, fy - 4, 1, 8);
+    ctx.font = MONO;
+    if (lock > 0.6) ctx.fillText("AF", fx + bw / 2 + 6, fy - bh / 2 + 9);
+
+    // exposure readout along the bottom edge, shots left top right
+    const ev = (expo.ev > 0 ? "+" : expo.ev < 0 ? "−" : "±") + Math.abs(expo.ev).toFixed(1);
+    const line = `ISO ${ISO[expo.iso]}   f/${FSTOP[expo.f]}   ${SHUT[expo.s]}   ${ev} EV`;
+    ctx.fillStyle = `rgba(${INK}, ${0.5 * a})`;
+    if (W >= 640) ctx.fillText(line, left + 14, top + h - 14);
+    const right = `RAW  [${shots}]`;
+    ctx.fillText(right, left + w - 14 - ctx.measureText(right).width, top + 22);
+    ctx.fillText("AF-C  ◉", left + 14, top + 22);
+
+    // light meter
+    if (W >= 640) {
+      const mx0 = left + w - 150, my0 = top + h - 18;
+      for (let i = -3; i <= 3; i++) ctx.fillRect(mx0 + (i + 3) * 18, my0, 1, i === 0 ? 8 : 4);
+      ctx.fillStyle = `rgba(${ACC}, ${0.85 * a})`;
+      ctx.fillRect(mx0 + (expo.ev + 3) * 18 - 2, my0 - 6, 5, 4);
+    }
+  }
+
+  function drawArcade(a) {
+    // star field: faint all the time, brighter in arcade mode
+    const sa = 0.1 + a * 0.3;
+    for (const s of stars) {
+      const sz = s.z > 0.75 ? 3 : 2;
+      ctx.fillStyle = `rgba(${INK}, ${sa * s.z})`;
+      ctx.fillRect(Math.round(s.x * W), Math.round(s.y * H), sz, sz);
+    }
+    if (a <= 0.01) return;
+
+    const frameNo = Math.floor(t / 450) % 2;
+    for (const inv of invaders) {
+      if (inv.dead) continue;
+      const { x, y } = invaderPos(inv);
+      const s = inv.px, rows = inv.sp;
+      ctx.fillStyle = inv.acc ? `rgba(${ACC}, ${0.75 * a})` : `rgba(${INK}, ${0.32 * a})`;
+      rows.forEach((row, r) => {
+        // second frame flips the legs so they walk
+        const src = frameNo && r === rows.length - 1 ? [...row].reverse().join("") : row;
+        [...src].forEach((c, k) => {
+          if (c === "1") ctx.fillRect(Math.round(x + (k - row.length / 2) * s), Math.round(y + (r - rows.length / 2) * s), s, s);
+        });
+      });
+    }
+
+    for (const p of sparks) {
+      ctx.fillStyle = p.acc ? `rgba(${ACC}, ${p.life * a})` : `rgba(${INK}, ${0.5 * p.life * a})`;
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+    }
+
+    // crosshair on the pointer
+    if (px >= 0) {
+      ctx.strokeStyle = `rgba(${ACC}, ${0.7 * a})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(px, py, 11, 0, 6.283);
+      ctx.moveTo(px - 18, py); ctx.lineTo(px - 6, py);
+      ctx.moveTo(px + 6, py); ctx.lineTo(px + 18, py);
+      ctx.moveTo(px, py - 18); ctx.lineTo(px, py - 6);
+      ctx.moveTo(px, py + 6); ctx.lineTo(px, py + 18);
+      ctx.stroke();
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    drawArcade(mix);
+    drawViewfinder(1 - mix);
+  }
+
+  /* ---------- motion ---------- */
+  function step(dt) {
+    t += dt;
+    const k = dt / 16.7;
+
+    // focus follows the pointer, or wanders slowly when there isn't one
+    const idle = t - lastMove > 2500 || px < 0;
+    const tx = idle ? W * (0.55 + Math.sin(t * 0.0004) * 0.25) : px;
+    const ty = idle ? H * (0.5 + Math.sin(t * 0.00057 + 1) * 0.2) : py;
+    fx += (tx - fx) * 0.12 * k;
+    fy += (ty - fy) * 0.12 * k;
+    const still = Math.hypot(tx - fx, ty - fy) < 3;
+    const was = lock;
+    lock = clamp(lock + (still ? 0.04 : -0.12) * k, 0, 1);
+    if (was < 0.6 && lock >= 0.6) {
+      // new subject in focus: meter again
+      expo = {
+        iso: (Math.random() * ISO.length) | 0,
+        f: (Math.random() * FSTOP.length) | 0,
+        s: (Math.random() * SHUT.length) | 0,
+        ev: Math.round(rand(-2, 2) * 3) / 3,
+      };
+    }
+
+    for (const b of bokeh) {
+      b.x = (b.x + b.vx * dt + 1) % 1;
+      b.y = (b.y + b.vy * dt + 1) % 1;
+    }
+    for (const s of stars) {
+      s.y += 0.00005 * s.z * dt * (0.4 + mix);
+      if (s.y > 1) { s.y = 0; s.x = Math.random(); }
+    }
+    invaders.forEach((inv, i) => {
+      if (inv.dead) {
+        inv.dead += dt;
+        if (inv.dead > 2500) invaders[i] = spawn(i);
+        return;
+      }
+      inv.x += inv.vx * dt;
+      if (inv.x < -0.05) inv.x = 1.05;
+      if (inv.x > 1.05) inv.x = -0.05;
+    });
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.12 * k;
+      p.life -= 0.022 * k;
+      if (p.life <= 0) sparks.splice(i, 1);
+    }
+  }
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     W = window.innerWidth;
     H = window.innerHeight;
+    navH = document.getElementById("nav")?.offsetHeight || 64;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // the hero copy sits in the middle; park the sun near the right edge
-    sunX = W >= 960 ? 0.86 : 0.78;
-    if (reduced) draw(0);
+    if (!fx) { fx = W * 0.6; fy = H * 0.5; }
+    if (reduced) draw();
   }
 
-  // smooth rolling height field
-  function ground(x, z) {
-    return (
-      Math.sin(x * 0.9 + z * 0.35) * 0.55 +
-      Math.sin(x * 2.3 - z * 0.6 + 1.7) * 0.25 +
-      Math.sin(x * 0.35 + z * 0.12 + 4.0) * 0.9
-    );
-  }
-
-  function draw(t) {
-    ctx.clearRect(0, 0, W, H);
-
-    const sx = W * sunX + tmx * 14;
-    const horizon = H * 0.64 + tmy * 8;
-    const sunR = Math.min(W, H) * 0.15;
-    const sunY = horizon - sunR * 0.35 + scrollK * sunR * 1.1;
-
-    // sun: soft halo, warm disc, cut by thin bands on its lower half
-    const halo = ctx.createRadialGradient(sx, sunY, sunR * 0.6, sx, sunY, sunR * 2.6);
-    halo.addColorStop(0, `rgba(${ACC}, 0.16)`);
-    halo.addColorStop(1, `rgba(${ACC}, 0)`);
-    ctx.fillStyle = halo;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(sx, sunY, sunR, 0, Math.PI * 2);
-    ctx.clip();
-    const disc = ctx.createLinearGradient(0, sunY - sunR, 0, sunY + sunR);
-    disc.addColorStop(0, "rgba(255, 196, 107, 0.6)");
-    disc.addColorStop(1, `rgba(${ACC}, 0.65)`);
-    ctx.fillStyle = disc;
-    ctx.fillRect(sx - sunR, sunY - sunR, sunR * 2, sunR * 2);
-    ctx.fillStyle = BG;
-    const drift = (t * 0.012) % 14;
-    for (let y = sunY + 2 - drift; y < sunY + sunR; y += 14) {
-      const k = (y - sunY) / sunR; // bands get thicker lower down
-      if (k > 0) ctx.fillRect(sx - sunR, y, sunR * 2, 1 + k * 6);
-    }
-    ctx.restore();
-
-    // tiles drifting in the sky
-    for (const p of tiles) {
-      const px = p.x * W + tmx * 30 * p.z;
-      const py = p.y * horizon + tmy * 20 * p.z;
-      ctx.save();
-      ctx.translate(px, py);
-      ctx.rotate(p.r);
-      const s = p.s * p.z;
-      ctx.lineWidth = 1.2;
-      if (p.acc) {
-        ctx.fillStyle = `rgba(${ACC}, ${0.35 * p.z})`;
-        ctx.fillRect(-s / 2, -s / 2, s, s);
-      } else {
-        ctx.strokeStyle = `rgba(${INK}, ${0.22 * p.z})`;
-        ctx.strokeRect(-s / 2, -s / 2, s, s);
-      }
-      ctx.restore();
-    }
-
-    // ridges, far to near; each fills with the page colour so it hides what's behind
-    const speed = t * 0.00035;
-    const step = Math.max(14, W / 70);
-    for (let i = ROWS; i >= 1; i--) {
-      const zf = (i - (speed % 1)) / ROWS; // 0 near .. 1 far
-      if (zf <= 0) continue;
-      const persp = 1 / (0.12 + zf * 1.6);
-      const baseY = horizon + (H - horizon) * (1 - zf) ** 1.8 * 1.05;
-      const amp = 55 * persp * Math.min(1, W / 1000) ** 0.6;
-      const zWorld = i + Math.floor(speed);
-
-      ctx.beginPath();
-      ctx.moveTo(-10, H + 10);
-      for (let x = -step; x <= W + step; x += step) {
-        const wx = (x - W / 2) / (Math.max(W, 1000) * 0.18) / persp + tmx * 0.3;
-        const y = baseY - Math.max(0, ground(wx, zWorld) + 0.8) * amp;
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(W + 10, H + 10);
-      ctx.closePath();
-      ctx.fillStyle = BG;
-      ctx.fill();
-
-      const fade = Math.min(1, (1 - zf) * 1.6) * Math.min(1, (1 - zf) * 8);
-      const hot = i % 9 === 0;
-      ctx.strokeStyle = hot ? `rgba(${ACC}, ${0.55 * fade})` : `rgba(${INK}, ${0.18 * fade})`;
-      ctx.lineWidth = hot ? 1.4 : 1;
-      ctx.stroke();
-    }
+  function onScroll() {
+    mix = clamp((window.scrollY - H * 0.25) / (H * 0.75), 0, 1);
+    if (reduced) draw();
   }
 
   let last = 0, raf = 0, running = false;
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    if (now - last < 1000 / 45) return; // plenty for a backdrop
+    if (last && now - last < 1000 / 50) return;
+    const dt = last ? Math.min(50, now - last) : 16.7;
     last = now;
-    tmx += (mx - tmx) * 0.05;
-    tmy += (my - tmy) * 0.05;
-    for (const p of tiles) {
-      p.y -= p.vy * 16;
-      p.r += p.vr;
-      if (p.y < -0.05) { p.y = 0.6; p.x = Math.random(); }
-    }
-    draw(now);
+    step(dt);
+    draw();
   }
-  function start() { if (!running && !reduced) { running = true; raf = requestAnimationFrame(frame); } }
+  function start() { if (!running && !reduced) { running = true; last = 0; raf = requestAnimationFrame(frame); } }
   function stop() { running = false; cancelAnimationFrame(raf); }
 
   window.addEventListener("resize", resize);
   window.addEventListener("pointermove", (e) => {
-    mx = (e.clientX / W - 0.5) * 2;
-    my = (e.clientY / H - 0.5) * 2;
+    if (e.pointerType === "touch") return;
+    px = e.clientX; py = e.clientY; lastMove = t;
   }, { passive: true });
-  window.addEventListener("scroll", () => {
-    scrollK = Math.min(1, window.scrollY / (H * 1.5));
-    if (reduced) draw(0);
+  document.documentElement.addEventListener("pointerleave", () => { px = -1; });
+  window.addEventListener("pointerdown", (e) => {
+    if (mix < 0.3 || e.target.closest("a, button, input, textarea, select, label, [role=button]")) return;
+    for (const inv of invaders) {
+      if (inv.dead) continue;
+      const p = invaderPos(inv);
+      if (Math.hypot(p.x - e.clientX, p.y - e.clientY) < 36) { burst(inv, p.x, p.y); break; }
+    }
   }, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
 
   resize();
-  draw(0);
+  onScroll();
+  draw();
   start();
 })();
