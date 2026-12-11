@@ -1095,6 +1095,7 @@ html:not(.js) .bars li { --grow: 1; }
   position: relative;
   display: grid;
   gap: 10px;
+  align-content: start; /* a short row stays short when its neighbour is taller */
   padding: 12px 14px 14px;
   border-radius: 14px;
   border: 1px dashed var(--line-2);
