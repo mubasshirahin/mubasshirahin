@@ -776,10 +776,19 @@
         st.len = st.y1 - st.y0;
       }
     });
-    // the whole trip needs room: drop any beat that lands inside it
+    // the whole trip needs room. A beat that lands while the figure is still
+    // heading for the strip is pulled forward so it finishes just before the
+    // trip starts; a beat that lands during the crossing itself is dropped.
     const switches = stops.filter((st) => st.switch);
     stops = stops
-      .filter((st, i) => i === 0 || st.chapter || !switches.some((w) => st.pos > w.y0 - w.ap && st.pos < w.y1 + w.lv))
+      .filter((st, i) => {
+        if (i === 0 || st.chapter) return true;
+        const w = switches.find((sw) => st.pos > sw.y0 - sw.ap && st.pos < sw.y1 + sw.lv);
+        if (!w) return true;
+        if (st.pos >= w.y0) return false;
+        st.pos = w.y0 - w.ap - 1;
+        return st.pos > 0;
+      })
       .sort((a, b) => a.pos - b.pos);
     // for each stop, the next and the last side change
     let next = null;
