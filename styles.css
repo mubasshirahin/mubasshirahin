@@ -1578,6 +1578,7 @@ html:not(.js) .bars li { --grow: 1; }
 }
 @media (max-width: 640px) {
   .atlas__stage { min-height: 420px; }
+  .bd3d__tilt { width: 72%; } /* the tilt widens it, keep it inside the panel */
   .globe { height: 400px; }
   .journey__body { padding: 18px; }
   .atlas__legend { display: none; }
