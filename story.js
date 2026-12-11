@@ -750,7 +750,13 @@
       prevSide = sideOf(sec);
       // the empty strip between the last content of the chapter before and
       // this chapter's heading
-      const gapTop = prevSec ? docTop(prevSec) + prevSec.offsetHeight - parseFloat(getComputedStyle(prevSec).paddingBottom) : 0;
+      // (the hero is a full screen tall, so its copy is what ends it)
+      const heroCopy = prevSec && prevSec.classList.contains("hero") ? prevSec.querySelector(".hero__copy") : null;
+      const gapTop = heroCopy
+        ? docTop(heroCopy) + heroCopy.offsetHeight
+        : prevSec
+          ? docTop(prevSec) + prevSec.offsetHeight - parseFloat(getComputedStyle(prevSec).paddingBottom)
+          : 0;
       const gapBot = docTop(head);
       prevSec = sec;
       list.push({ pos: docTop(head) - vh * 0.25, len: vh * 0.35, shape: sec.dataset.shape, no: numberOf(sec), label: sec.dataset.label, side: sideOf(sec), top: docTop(sec), chapter: true, flips, gapTop, gapBot });
@@ -778,8 +784,11 @@
       // ap pixels of scroll to reach the strip, after it lv to settle.
       if (st.flips) {
         st.switch = true;
-        st.mid = (st.gapTop + st.gapBot) / 2;
-        st.s = Math.max(56, Math.min(geo.size, st.gapBot - st.gapTop - 40));
+        // the road is the chapter's divider line itself, so the figure rides
+        // right along it, sized to clear the content above and below
+        st.mid = st.top;
+        const room = 2 * Math.min(st.mid - st.gapTop, st.gapBot - st.mid);
+        st.s = Math.max(56, Math.min(geo.size, room - 40));
         st.y0 = st.mid - vh * 0.5;
         st.y1 = st.mid - vh * 0.25;
         st.ap = vh * 0.45;
