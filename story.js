@@ -1205,18 +1205,33 @@
     });
   }
 
-  /* About photo: click to "take" a shot, the frame counter goes up */
+  /* About photo: drifts inside its frame on scroll, tilts toward the cursor */
   const shot = $("#aboutShot");
-  const frame = $("#aboutFrame");
-  if (shot && frame) {
-    let n = 0;
-    shot.addEventListener("click", () => {
-      n = (n + 1) % 1000;
-      frame.textContent = String(n).padStart(3, "0");
-      shot.classList.remove("is-snap");
-      void shot.offsetWidth;
-      shot.classList.add("is-snap");
+  if (shot && !reduced) {
+    const img = $("img", shot);
+    gsap.fromTo(img, { yPercent: -5, scale: 1.12 }, {
+      yPercent: 5,
+      scale: 1.12,
+      ease: "none",
+      scrollTrigger: { trigger: shot, start: "top bottom", end: "bottom top", scrub: true },
     });
+    if (finePointer) {
+      shot.addEventListener("pointermove", (e) => {
+        const r = shot.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        shot.classList.add("is-tilting");
+        shot.style.setProperty("--ry", `${(px - 0.5) * 8}deg`);
+        shot.style.setProperty("--rx", `${(0.5 - py) * 8}deg`);
+        shot.style.setProperty("--gx", `${px * 100}%`);
+        shot.style.setProperty("--gy", `${py * 100}%`);
+      });
+      shot.addEventListener("pointerleave", () => {
+        shot.classList.remove("is-tilting");
+        shot.style.setProperty("--rx", "0deg");
+        shot.style.setProperty("--ry", "0deg");
+      });
+    }
   }
 
   /* Education: the timeline draws in once it is on screen */

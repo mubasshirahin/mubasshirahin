@@ -704,108 +704,98 @@ html:not(.js) .dock-index { display: none; }
   gap: 32px;
   align-items: center;
 }
+/* About photo: a glowing edge that keeps circling, a soft tilt toward the cursor,
+   light that follows the pointer, and the picture drifting inside its frame on scroll */
+@property --about-ang {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.about__frame {
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  padding: 3px;
+  border-radius: calc(var(--radius) + 3px);
+  background: conic-gradient(from var(--about-ang), var(--acc), rgba(255, 90, 31, 0) 28%, rgba(255, 196, 107, 0) 52%, #ffc46b 70%, var(--acc));
+  animation: about-spin 7s linear infinite;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease);
+  box-shadow: 0 18px 40px -24px rgba(18, 20, 18, 0.45);
+}
+.about__frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  filter: blur(18px);
+  opacity: 0.35;
+  z-index: -1;
+}
+.about__frame.is-tilting { transition: transform 0.12s linear, box-shadow 0.6s var(--ease); }
+.about__frame:hover { box-shadow: 0 30px 60px -28px rgba(18, 20, 18, 0.55); }
 .about__portrait {
   position: relative;
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--bg-2);
 }
-.about__portrait img { aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 55%; width: 100%; filter: grayscale(0.25) contrast(1.04); transition: filter 0.6s; }
-.about__portrait:hover img { filter: none; }
+.about__portrait img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 55%;
+  width: 100%;
+  filter: grayscale(0.25) contrast(1.04);
+  transform: scale(1.12);
+  transition: filter 0.8s var(--ease);
+  will-change: transform;
+}
+.about__frame:hover .about__portrait img { filter: none; }
+.about__glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 55%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+.about__frame:hover .about__glare { opacity: 1; }
 .about__text p + p { margin-top: 14px; }
 .about__portrait figcaption {
   position: absolute;
-  left: 12px;
-  bottom: 10px;
+  left: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
   font-family: var(--mono);
   font-size: 11px;
   color: #fff;
-  mix-blend-mode: difference;
+  background: rgba(18, 20, 18, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.5s var(--ease);
 }
-
-/* Viewfinder over the About photo: focus hunts, locks on hover, click to snap */
-.about__portrait { cursor: pointer; }
-.about__portrait img { animation: vf-drift 14s ease-in-out infinite alternate; }
-.vf { position: absolute; inset: 0; pointer-events: none; color: #fff; }
-.vf__c {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  border: 2px solid currentColor;
-  opacity: 0.9;
-  transition: transform 0.35s var(--ease), color 0.25s;
-}
-.vf__c--tl { top: 16px; left: 16px; border-width: 2px 0 0 2px; animation: vf-hunt-tl 3.2s ease-in-out infinite; }
-.vf__c--tr { top: 16px; right: 16px; border-width: 2px 2px 0 0; animation: vf-hunt-tr 3.2s ease-in-out infinite; }
-.vf__c--bl { bottom: 16px; left: 16px; border-width: 0 0 2px 2px; animation: vf-hunt-bl 3.2s ease-in-out infinite; }
-.vf__c--br { bottom: 16px; right: 16px; border-width: 0 2px 2px 0; animation: vf-hunt-br 3.2s ease-in-out infinite; }
-.vf__focus {
-  position: absolute;
-  left: 60%;
-  top: 40%;
-  width: 56px;
-  height: 56px;
-  margin: -28px 0 0 -28px;
-  border: 1.5px solid currentColor;
-  border-radius: 4px;
-  opacity: 0.75;
-  animation: vf-focus 3.2s ease-in-out infinite;
-  transition: color 0.25s, border-width 0.25s;
-}
-.vf__rec,
-.vf__meta {
-  position: absolute;
-  top: 22px;
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-}
-.vf__rec { left: 50px; display: flex; align-items: center; gap: 6px; }
-.vf__rec::before {
-  content: "";
+.about__portrait figcaption i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--acc);
-  animation: vf-blink 1.2s steps(2, jump-none) infinite;
+  box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.6);
+  animation: about-pin 2.2s ease-out infinite;
 }
-.vf__meta { right: 50px; opacity: 0.85; }
-.vf__flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
-
-/* hover: focus locks on */
-.about__portrait:hover .vf__c,
-.about__portrait:hover .vf__focus { animation-play-state: paused; color: var(--acc); }
-.about__portrait:hover .vf__c--tl { transform: translate(14px, 14px); }
-.about__portrait:hover .vf__c--tr { transform: translate(-14px, 14px); }
-.about__portrait:hover .vf__c--bl { transform: translate(14px, -14px); }
-.about__portrait:hover .vf__c--br { transform: translate(-14px, -14px); }
-.about__portrait:hover .vf__focus { border-width: 2px; }
-
-/* click: shutter */
-.about__portrait.is-snap .vf__flash { animation: vf-flash 0.45s ease-out; }
-.about__portrait.is-snap img { animation: vf-shutter 0.3s ease-out; }
-
-@keyframes vf-drift { from { transform: scale(1); } to { transform: scale(1.06); } }
-@keyframes vf-hunt-tl { 50% { transform: translate(6px, 6px); } }
-@keyframes vf-hunt-tr { 50% { transform: translate(-6px, 6px); } }
-@keyframes vf-hunt-bl { 50% { transform: translate(6px, -6px); } }
-@keyframes vf-hunt-br { 50% { transform: translate(-6px, -6px); } }
-@keyframes vf-focus {
-  0%, 100% { transform: scale(1); opacity: 0.75; }
-  40% { transform: scale(1.25); opacity: 0.4; }
-  60% { transform: scale(0.9); opacity: 0.9; }
-}
-@keyframes vf-blink { to { opacity: 0; } }
-@keyframes vf-flash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
-@keyframes vf-shutter { 0% { transform: scale(1.03); filter: brightness(1.4); } 100% { transform: scale(1); } }
-
+.about__frame:hover figcaption { transform: translateY(-3px); }
+@keyframes about-spin { to { --about-ang: 360deg; } }
+@keyframes about-pin { to { box-shadow: 0 0 0 9px rgba(255, 90, 31, 0); } }
 @media (prefers-reduced-motion: reduce) {
-  .about__portrait img,
-  .vf__c,
-  .vf__focus,
-  .vf__rec::before { animation: none; }
+  .about__frame,
+  .about__portrait figcaption i { animation: none; }
+  .about__frame { transform: none; }
 }
 
 .facts {
