@@ -742,7 +742,7 @@ html:not(.js) .dock-index { display: none; }
   background: var(--bg-2);
 }
 .about__portrait img {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 2 / 3;
   object-fit: cover;
   object-position: 50% 55%;
   width: 100%;
