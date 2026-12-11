@@ -696,9 +696,9 @@ html:not(.js) .dock-index { display: none; }
    --------------------------------------------------------- */
 .about {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 28px;
-  align-items: end;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
 }
 .about__portrait {
   position: relative;
@@ -706,7 +706,7 @@ html:not(.js) .dock-index { display: none; }
   overflow: hidden;
   background: var(--bg-2);
 }
-.about__portrait img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; filter: grayscale(0.25) contrast(1.04); transition: filter 0.6s; }
+.about__portrait img { aspect-ratio: 4 / 5; object-fit: cover; object-position: 70% 50%; width: 100%; filter: grayscale(0.25) contrast(1.04); transition: filter 0.6s; }
 .about__portrait:hover img { filter: none; }
 .about__text p + p { margin-top: 14px; }
 .about__portrait figcaption {
@@ -1407,6 +1407,7 @@ html:not(.js) .bars li { --grow: 1; }
   .hero__copy { margin: 0 auto; }
 
   .about { grid-template-columns: 1fr; }
+  .about__portrait img { aspect-ratio: 4 / 3; }
 }
 
 @media (max-width: 640px) {
