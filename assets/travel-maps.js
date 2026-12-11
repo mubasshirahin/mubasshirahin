@@ -327,7 +327,7 @@
         const hot = hover && d.name === hover;
         if (d.kind === 1) ctx.fillStyle = hot ? "rgba(255,190,150," + shade + ")" : "rgba(255,90,31," + shade + ")";
         else if (d.kind === 2) ctx.fillStyle = "rgba(244,245,240," + shade + ")";
-        else ctx.fillStyle = hot ? "rgba(200,206,200," + shade * 0.9 + ")" : "rgba(120,128,122," + shade * 0.75 + ")";
+        else ctx.fillStyle = hot ? "rgba(200,206,200," + shade * 0.9 + ")" : "rgba(150,158,152," + shade * 0.95 + ")";
         const s = size * (0.55 + z * 0.45) * (d.kind ? 1.15 : 1);
         ctx.fillRect(x - s / 2, y - s / 2, s, s);
       }
@@ -351,7 +351,7 @@
       });
 
       // pins
-      const pin = (at, label, sub, isHome) => {
+      const pin = (at, label, sub, isHome, left) => {
         const [x, y, z] = projectLL(at[0], at[1]);
         if (z <= 0.05) return;
         const pulse = (time * 0.8 + at[0] * 0.01) % 1;
@@ -363,14 +363,17 @@
         ctx.globalAlpha = clamp((z - 0.05) * 4, 0, 1);
         ctx.font = "600 12px Archivo, sans-serif";
         ctx.fillStyle = "#f4f5f0";
-        ctx.fillText(label, x + 9, y - 3);
+        ctx.textAlign = left ? "right" : "left";
+        const lx = left ? x - 9 : x + 9;
+        ctx.fillText(label, lx, y - 3);
         ctx.font = "10px 'JetBrains Mono', monospace";
         ctx.fillStyle = "rgba(244,245,240,0.6)";
-        ctx.fillText(sub, x + 9, y + 10);
+        ctx.fillText(sub, lx, y + 10);
+        ctx.textAlign = "left";
         ctx.globalAlpha = 1;
       };
       pin(homeAt, "Chattogram", "home", true);
-      places.forEach((p) => pin(p.at, p.name, p.sub, false));
+      places.forEach((p) => pin(p.at, p.name, p.sub, false, p.left));
     }
 
     function tick(now) {

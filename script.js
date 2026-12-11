@@ -599,7 +599,7 @@
         been: new Set(byCountry.keys()),
         homeCountry: "Bangladesh",
         homeAt: (window.TRAVEL_HOME && window.TRAVEL_HOME.at) || [91.83, 22.36],
-        places: abroad.map((c) => ({ name: c, at: places[c], sub: byCountry.get(c).map((t) => when(t.date)).join(" · ") })),
+        places: abroad.map((c) => ({ name: c, at: places[c], left: places[c][2] === "left", sub: byCountry.get(c).map((t) => when(t.date)).join(" · ") })),
         onHover: (name) => {
           if (!name) return (caption.textContent = defaults.world);
           const list = byCountry.get(name);

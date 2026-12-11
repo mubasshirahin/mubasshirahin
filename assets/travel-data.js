@@ -13,7 +13,7 @@
      photos     files in assets/img/travel/ (and thumbs/), without ".jpg"; the first one is the cover
 
    HOME_DISTRICTS are marked on the map but not listed as trips.
-   PLACES gives each country a [lon, lat] for the globe pins and flight arcs.
+   PLACES gives each country a [lon, lat] for the globe pins and flight arcs; add "left" to put its label on the left.
 */
 
 window.HOME_DISTRICTS = ["Chattogram", "Dhaka"];
@@ -24,7 +24,7 @@ window.TRAVEL_PLACES = {
   Japan: [138.7, 35.6],
   Thailand: [100.5, 13.75],
   Singapore: [103.82, 1.35],
-  Malaysia: [101.69, 3.14],
+  Malaysia: [101.69, 3.14, "left"], // label on the left, clear of Singapore
 };
 
 window.TRAVEL_LOG = [
