@@ -208,10 +208,35 @@
     }
   }
 
+  // The scene only lives in the empty margins: anything that carries content
+  // (copy, cards, the figure plate, dark sections, nav) gets cut out of it
+  // with a soft edge, so nothing ever sits on top of text.
+  const CLEAR = ".nav, #plate, .hero__copy, .scroll-cue, .chapter__inner, .dark, .footer, .dock-index";
+  let clearEls = [];
+  function collectClear() { clearEls = [...document.querySelectorAll(CLEAR)]; }
+
+  function cutContent() {
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "#000";
+    ctx.shadowColor = "#000";
+    ctx.shadowBlur = 28;
+    const pad = 22;
+    for (const el of clearEls) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || r.bottom < -pad || r.top > H + pad) continue;
+      ctx.beginPath();
+      ctx.roundRect(r.left - pad, r.top - pad, r.width + pad * 2, r.height + pad * 2, 18);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function draw() {
     ctx.clearRect(0, 0, W, H);
     drawArcade(mix);
     drawViewfinder(1 - mix);
+    cutContent();
   }
 
   /* ---------- motion ---------- */
@@ -293,14 +318,14 @@
   function start() { if (!running && !reduced) { running = true; last = 0; raf = requestAnimationFrame(frame); } }
   function stop() { running = false; cancelAnimationFrame(raf); }
 
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", () => { collectClear(); resize(); });
   window.addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch") return;
     px = e.clientX; py = e.clientY; lastMove = t;
   }, { passive: true });
   document.documentElement.addEventListener("pointerleave", () => { px = -1; });
   window.addEventListener("pointerdown", (e) => {
-    if (mix < 0.3 || e.target.closest("a, button, input, textarea, select, label, [role=button]")) return;
+    if (mix < 0.3 || e.target.closest?.("a, button, input, textarea, select, label, [role=button]")) return;
     for (const inv of invaders) {
       if (inv.dead) continue;
       const p = invaderPos(inv);
@@ -310,6 +335,7 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
 
+  collectClear();
   resize();
   onScroll();
   draw();
