@@ -8,7 +8,7 @@ CSE student at **Ahsanullah University of Science and Technology** in Dhaka. I b
 
 | Project | What it is | Stack |
 | --- | --- | --- |
-| [AUSTWise](https://github.com/mubasshirahin/AUSTWise) · [live](https://austwise.vercel.app) | Campus companion for AUST students | React, Node.js, PostgreSQL |
+| [AUSTWise](https://austwise.vercel.app) (private repo) | Campus companion for AUST students | React, Node.js, PostgreSQL |
 | [To-Let Mama](https://github.com/mubasshirahin/ToLet-Mama) | Verified rooms and flats for bachelor students in Dhaka | React, Laravel, MySQL, Docker |
 | [WanderGuides](https://github.com/mubasshirahin/WanderGuides) | Hire a local tour guide in Bangladesh | React, Express, SQL Server |
 | [EduConnect](https://github.com/mubasshirahin/EduConnect) | Admin-moderated home tuition matching | MERN |
