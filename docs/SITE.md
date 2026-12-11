@@ -21,6 +21,8 @@ Then open <http://localhost:4173>.
 ```
 .
 ├── index.html                 # Main portfolio page
+├── photos.html                # Photo gallery page
+├── travel.html                # Travel log page
 ├── styles.css                 # The whole design: tokens, layout, plate, sections, responsive rules
 ├── script.js                  # Mobile nav, gallery, lightbox, certificate preview, form
 ├── story.js                   # GSAP engine: curtain, nine-tile plate, stacking work cards, cursor
@@ -45,10 +47,14 @@ Then open <http://localhost:4173>.
 
 ## Pages
 
-- **`index.html`** — hero, about (with education), projects, skills,
-  certificates, photos, travel log and contact form.
+- **`index.html`** — hero, about (with education), projects, problem solving,
+  skills, certificates and contact form.
+- **`photos.html`** — the photo gallery.
+- **`travel.html`** — the travel log with the Bangladesh and world maps.
 
-It uses `styles.css`, `script.js`, `story.js` and the fonts (Archivo and
+Photos and Travel are linked from the navbar on every page.
+
+They all use `styles.css`, `script.js`, `story.js` and the fonts (Archivo and
 JetBrains Mono).
 
 The home page is a scroll story. `story.js` uses GSAP, ScrollTrigger and Lenis

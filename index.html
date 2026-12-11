@@ -36,9 +36,9 @@
       <a href="#about"><span>02</span>About</a>
       <a href="#work"><span>03</span>Work</a>
       <a href="#skills"><span>05</span>Skills</a>
-      <a href="#photos"><span>07</span>Photos</a>
-      <a href="#travel"><span>08</span>Travel</a>
-      <a class="nav__links-cta" href="#contact"><span>09</span>Contact</a>
+      <a href="photos.html"><span>↗</span>Photos</a>
+      <a href="travel.html"><span>↗</span>Travel</a>
+      <a class="nav__links-cta" href="#contact"><span>07</span>Contact</a>
     </nav>
 
     <div class="nav__end">
@@ -75,9 +75,7 @@
     <a href="#solving" data-for="solving">04</a>
     <a href="#skills" data-for="skills">05</a>
     <a href="#certificates" data-for="certificates">06</a>
-    <a href="#photos" data-for="photos">07</a>
-    <a href="#travel" data-for="travel">08</a>
-    <a href="#contact" data-for="contact">09</a>
+    <a href="#contact" data-for="contact">07</a>
     <span class="dock-index__label" id="dockLabel">Hello</span>
   </nav>
 
@@ -114,7 +112,7 @@
           <dl class="spec spec--3 hero__in">
             <div><dt>Problems solved, all judges</dt><dd><b data-count="550">550</b>+</dd></div>
             <div><dt>Projects</dt><dd><b data-count="5">5</b></dd></div>
-            <div><dt>Photos in the gallery</dt><dd><b data-count="260">260</b></dd></div>
+            <div><dt>Photos in the <a href="photos.html">gallery ↗</a></dt><dd><b data-count="260">260</b></dd></div>
           </dl>
         </div>
       </div>
@@ -393,64 +391,12 @@
       <div class="cert-preview" id="certPreview" aria-hidden="true"><img src="" alt="" /></div>
     </section>
 
-    <!-- 07 PHOTOS -->
-    <section class="chapter is-flip" id="photos" data-shape="aperture" data-label="Frames">
-      <div class="photos__head">
-        <div>
-          <p class="eyebrow">07 <span>/ photos</span></p>
-          <h2 class="h2" data-split>Frames I <em>kept</em></h2>
-        </div>
-        <div class="photos__note">
-          <p>Street, portraits and travel. Open a photo to see it full size, and use the arrow keys to move through them.</p>
-          <div class="photos__controls">
-            <span class="photos__count"><span id="shownCount">0</span> / <span id="totalCount">260</span></span>
-            <button class="btn btn--line btn--sm" id="shuffleBtn" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-              Shuffle
-            </button>
-            <a class="btn btn--line btn--sm" href="https://www.pexels.com/@mubasshir-ahin-292690760/" target="_blank" rel="noopener">Pexels ↗</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery" id="galleryGrid"></div>
-
-      <div class="photos__foot">
-        <button class="btn btn--line" id="loadMore" type="button">Load more photos</button>
-        <a class="btn btn--ink" href="https://www.pexels.com/@mubasshir-ahin-292690760/" target="_blank" rel="noopener">Free downloads on Pexels ↗</a>
-      </div>
-    </section>
-
-    <!-- 08 TRAVEL -->
-    <section class="chapter" id="travel" data-shape="suitcase" data-label="Out of town">
-      <div class="chapter__inner chapter__inner--wide">
-        <header class="chapter__head">
-          <p class="eyebrow">08 <span>/ travel</span></p>
-          <h2 class="h2" data-split>Places I've <em>been</em></h2>
-        </header>
-        <p class="lead" data-split>Hills, haors, islands and a few borders crossed. Every trip, newest first, with the frames I kept from each.</p>
-
-        <dl class="facts reveal" id="travelStats"></dl>
-
-        <figure class="tmap reveal" id="travelMap" data-beat="pin" data-label="Pinned on the map">
-          <div class="tmap__tabs" role="group" aria-label="Map">
-            <button class="tmap__tab" type="button" data-map="bd" aria-pressed="true">Bangladesh</button>
-            <button class="tmap__tab" type="button" data-map="world" aria-pressed="false">World</button>
-          </div>
-          <div class="tmap__frame" id="travelMapFrame"></div>
-          <figcaption class="tmap__caption" id="travelMapCaption"></figcaption>
-        </figure>
-
-        <ol class="trips" id="travelList"></ol>
-      </div>
-    </section>
-
-    <!-- 09 CONTACT + 10 OUTRO: lights off -->
+    <!-- 07 CONTACT + 08 OUTRO: lights off -->
     <div class="dark" id="dark">
       <section class="chapter is-flip" id="contact" data-shape="envelope" data-label="Say hello">
         <div class="chapter__inner">
           <header class="chapter__head">
-            <p class="eyebrow">09 <span>/ contact</span></p>
+            <p class="eyebrow">07 <span>/ contact</span></p>
             <h2 class="h2" data-split>Let's build <em>something</em></h2>
           </header>
           <p class="lead" data-split>An internship, a web project or a photo shoot. Email is the quickest way to reach me.</p>
@@ -497,10 +443,10 @@
         </div>
       </section>
 
-      <!-- 10 OUTRO: the tiles sign their name -->
+      <!-- 08 OUTRO: the tiles sign their name -->
       <section class="chapter outro" id="outro" data-shape="ma" data-label="Signed, MA">
         <div class="chapter__inner">
-          <p class="eyebrow">10 <span>/ end of file</span></p>
+          <p class="eyebrow">08 <span>/ end of file</span></p>
           <p class="outro__line" data-split>Nine tiles, one person, <em>still building.</em></p>
           <p class="muted">Every figure on this page was made from the same nine rectangles. So is the signature. Click the plate to shake them loose.</p>
           <a class="btn btn--line outro__top" href="#home">Back to the prompt ↑</a>
@@ -533,10 +479,6 @@
   <script src="assets/vendor/gsap.min.js"></script>
   <script src="assets/vendor/ScrollTrigger.min.js"></script>
   <script src="assets/vendor/lenis.min.js"></script>
-  <script src="assets/gallery-data.js"></script>
-  <script src="assets/travel-data.js"></script>
-  <script src="assets/bd-map.js"></script>
-  <script src="assets/world-map.js"></script>
   <script src="script.js"></script>
   <script src="story.js"></script>
 </body>

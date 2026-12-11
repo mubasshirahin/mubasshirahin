@@ -1,5 +1,5 @@
 /* Mubasshir Ahin — portfolio
-   Used by index.html. No dependencies. */
+   Shared by index.html, photos.html and travel.html. No dependencies. */
 (() => {
   "use strict";
 
