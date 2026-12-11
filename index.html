@@ -303,32 +303,41 @@
         </header>
         <p class="lead" data-split>Keyboard first, camera a close second.</p>
 
-        <div class="modules">
-          <article class="module">
-            <p class="module__no">S.01</p>
-            <h3>Programming</h3>
-            <p>C and C++ for problem solving, Java for object-oriented work, Python for scripts.</p>
-            <p class="chips">C · C++ · Java · Python</p>
+        <div class="kit">
+          <article class="kit__card kit__card--lang">
+            <header class="kit__head"><span class="kit__no">S.01</span><h3>Programming</h3></header>
+            <ul class="kit__langs">
+              <li><b>C</b><span>problem solving</span></li>
+              <li><b>C++</b><span>problem solving</span></li>
+              <li><b>Java</b><span>object-oriented</span></li>
+              <li><b>Py</b><span>scripts</span></li>
+            </ul>
           </article>
-          <article class="module" data-beat="browser" data-label="localhost:4173">
-            <p class="module__no">S.02</p>
-            <h3>Web development</h3>
-            <p>React on the client, Node, Express or Laravel on the server.</p>
-            <p class="chips">JavaScript · TypeScript · React · Next.js · Tailwind · Node · Express · Laravel</p>
+
+          <article class="kit__card kit__card--web" data-beat="browser" data-label="localhost:4173">
+            <header class="kit__head"><span class="kit__no">S.02</span><h3>Web development</h3></header>
+            <p class="kit__note">React on the client, Node, Express or Laravel on the server.</p>
+            <div class="kit__stack">
+              <div class="kit__layer"><span class="kit__tag">client</span><p class="chips">JavaScript · TypeScript · React · Next.js · Tailwind</p></div>
+              <div class="kit__layer"><span class="kit__tag">server</span><p class="chips">Node · Express · Laravel</p></div>
+            </div>
           </article>
-          <article class="module" data-beat="database" data-label="SELECT * FROM me">
-            <p class="module__no">S.03</p>
-            <h3>Data and tooling</h3>
-            <p>Schemas, views and procedures, and apps packaged to run the same anywhere.</p>
-            <p class="chips">MySQL · SQL Server · MongoDB · PostgreSQL · Supabase · Git · Docker</p>
+
+          <article class="kit__card kit__card--data" data-beat="database" data-label="SELECT * FROM me">
+            <header class="kit__head"><span class="kit__no">S.03</span><h3>Data and tooling</h3></header>
+            <p class="kit__note">Schemas, views and procedures, and apps packaged to run the same anywhere.</p>
+            <div class="kit__stack">
+              <div class="kit__layer"><span class="kit__tag">databases</span><p class="chips">MySQL · SQL Server · MongoDB · PostgreSQL · Supabase</p></div>
+              <div class="kit__layer"><span class="kit__tag">ship</span><p class="chips">Git · Docker</p></div>
+            </div>
           </article>
         </div>
 
-        <h3 class="subhead reveal" data-beat="camera" data-label="Off the clock">Outside the code</h3>
-        <ul class="side">
-          <li class="reveal"><strong>Photography</strong><span>Street, portraits and travel. Expert in ruining your profile picture on a tour, and now and then taking the best one you own.</span></li>
-          <li class="reveal"><strong>Photo editing</strong><span>Grading and retouching in Lightroom and Photoshop until the colour fits the mood of the frame.</span></li>
-        </ul>
+        <div class="offclock reveal" data-beat="camera" data-label="Off the clock">
+          <h3 class="offclock__title">Outside the code</h3>
+          <div class="offclock__item"><strong>Photography</strong><span>Street, portraits and travel. Expert in ruining your profile picture on a tour, and now and then taking the best one you own.</span></div>
+          <div class="offclock__item"><strong>Photo editing</strong><span>Grading and retouching in Lightroom and Photoshop until the colour fits the mood of the frame.</span></div>
+        </div>
       </div>
     </section>
 

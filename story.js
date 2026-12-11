@@ -1293,18 +1293,21 @@
       onEnter: (batch) => gsap.to(batch, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out", stagger: 0.06 }),
     });
 
-    // skill modules flip up like cards on a desk, chips pop in after
-    const modules = $$(".module");
+    // skill cards flip up like cards on a desk; then the language tiles, the
+    // stack layers and their chips pop in one after another
+    const modules = $$(".kit__card");
     if (modules.length) {
       gsap.set(modules, { opacity: 0, rotateX: -60, y: 24, transformOrigin: "50% 0%" });
       ScrollTrigger.batch(modules, {
         start: "top 88%",
         once: true,
         onEnter: (batch) => {
-          gsap.to(batch, { opacity: 1, rotateX: 0, y: 0, duration: 0.9, ease: "back.out(1.4)", stagger: 0.12 });
-          batch.forEach((card, k) =>
-            gsap.fromTo($$(".chip", card), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2.5)", stagger: 0.04, delay: 0.35 + k * 0.12 })
-          );
+          gsap.to(batch, { opacity: 1, rotateX: 0, y: 0, duration: 0.9, ease: "back.out(1.4)", stagger: 0.12, clearProps: "transform" });
+          batch.forEach((card, k) => {
+            const d = 0.3 + k * 0.12;
+            gsap.fromTo($$(".kit__langs li, .kit__layer", card), { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out", stagger: 0.08, delay: d });
+            gsap.fromTo($$(".chip", card), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2.5)", stagger: 0.035, delay: d + 0.25 });
+          });
         },
       });
     }
