@@ -824,16 +824,81 @@ html:not(.js) .dock-index { display: none; }
 .edu__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
 .edu__head h3 { font-size: 20px; font-weight: 650; font-stretch: 112%; color: var(--ink); }
 .edu li {
+  position: relative;
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 16px;
-  padding: 14px 0;
-  border-top: 1px dashed var(--line-2);
+  padding: 14px 0 14px 30px;
 }
-.edu li:first-child { border-top: 0; }
-.edu li strong { display: block; color: var(--ink); font-weight: 600; }
+/* timeline: a dot per school, joined by a line */
+.edu li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 19px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--line-2);
+  background: var(--surface);
+  z-index: 1;
+}
+.edu li::after {
+  content: "";
+  position: absolute;
+  left: 5.5px;
+  top: 33px;
+  bottom: -19px;
+  width: 1px;
+  background: var(--line-2);
+}
+.edu li:last-child::after { display: none; }
+.edu li:first-child::before {
+  border-color: var(--acc);
+  background: var(--acc);
+  animation: edu-now 2.4s ease-out infinite;
+}
+.edu li strong { display: block; color: var(--ink); font-weight: 600; transition: color 0.25s; }
+.edu li:hover strong { color: var(--acc-ink); }
 .edu li span { font-size: 14.5px; color: var(--mute); }
-.edu li em { font-style: normal; font-family: var(--mono); font-size: 12px; color: var(--acc-ink); white-space: nowrap; }
+.edu li em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--acc-ink);
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(194, 60, 11, 0.07);
+  border: 1px solid rgba(194, 60, 11, 0.22);
+}
+@keyframes edu-now {
+  0% { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.45); }
+  100% { box-shadow: 0 0 0 10px rgba(255, 90, 31, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .edu li:first-child::before { animation: none; box-shadow: 0 0 0 4px rgba(255, 90, 31, 0.2); }
+}
+
+/* About facts as three small numbered cards */
+.facts.facts--cards {
+  counter-reset: fact;
+  gap: 12px;
+  border: 0;
+}
+.facts.facts--cards div,
+.facts.facts--cards div + div {
+  counter-increment: fact;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: transform 0.3s var(--ease), border-color 0.3s;
+}
+.facts.facts--cards div:hover { transform: translateY(-3px); border-color: var(--line-2); }
+.facts--cards dt::before { content: counter(fact, decimal-leading-zero) " / "; color: var(--acc-ink); }
+.facts--cards dd { font-size: 17px; line-height: 1.35; }
 
 /* ---------------------------------------------------------
    Work: cards stack
