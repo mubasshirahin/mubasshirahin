@@ -828,6 +828,7 @@ html:not(.js) .dock-index { display: none; }
 .edu li strong { display: block; color: var(--ink); font-weight: 600; transition: color 0.25s; }
 .edu li:hover strong { color: var(--acc-ink); }
 .edu li span { font-size: 14.5px; color: var(--mute); }
+.edu li .edu__when { display: block; margin-top: 2px; font-family: var(--mono); font-size: 12px; }
 .edu li em {
   font-style: normal;
   font-family: var(--mono);
