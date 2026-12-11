@@ -68,9 +68,9 @@
   // colour and subject. The first three open as the lead spread.
   const PICKS = [
     13, 22, 101,
-    122, 68, 142, 168, 176, 3, 113, 61, 130, 57, 42, 183, 208, 17, 222, 65, 159, 181, 202, 230, 106,
+    122, 68, 142, 176, 3, 113, 61, 130, 57, 42, 183, 208, 17, 222, 65, 159, 181, 202, 230, 106,
     // second page keeps going strong before the rest of the roll
-    48, 55, 63, 74, 103, 115, 118, 123, 128, 149, 170, 177, 203, 204, 212, 246, 252,
+    48, 55, 74, 103, 115, 118, 123, 128, 149, 170, 177, 203, 204, 212, 246, 252,
   ].filter((n) => dims.has(n));
   const picked = new Set(PICKS);
   let order = [...PICKS, ...photoNumbers.filter((n) => !picked.has(n))];
