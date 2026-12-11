@@ -820,7 +820,6 @@
   const tone = { d: 0 }; // 0 = light page, 1 = dark ground
   let toneTarget = 0;
   const darkEl = $(".dark");
-  const kick = { v: 0 };
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   let lastKey = "";
 
@@ -887,9 +886,9 @@
       else gsap.to(tone, { d: want, duration: 0.5, ease: "power2.out", overwrite: true });
     }
 
-    const key = i + "|" + raw.toFixed(4) + "|" + intro.p.toFixed(3) + "|" + kick.v.toFixed(3) + "|" + tone.d.toFixed(3) + "|" + cx.toFixed(2) + "|" + cy.toFixed(2) + "|" + size.toFixed(2);
+    const key = i + "|" + raw.toFixed(4) + "|" + intro.p.toFixed(3) + "|" + tone.d.toFixed(3) + "|" + cx.toFixed(2) + "|" + cy.toFixed(2) + "|" + size.toFixed(2);
     if (key === lastKey) return;
-    const tilesDirty = key.split("|").slice(0, 5).join("|") !== lastKey.split("|").slice(0, 5).join("|");
+    const tilesDirty = key.split("|").slice(0, 4).join("|") !== lastKey.split("|").slice(0, 4).join("|");
     const ink = (hex) => (tone.d >= 1 ? hex : mix(ON_LIGHT[hex] || hex, hex, tone.d));
     lastKey = key;
 
@@ -904,8 +903,8 @@
       // tiles set off one after another, centre first, corners last
       const m = easeInOut(clamp01((raw - LAG[k]) / (1 - 0.24)));
       const bump = Math.sin(m * Math.PI);
-      const spread = 46 * bump + 220 * scatter + 120 * kick.v;
-      const twist = 40 * bump + 160 * scatter + 140 * kick.v;
+      const spread = 46 * bump + 220 * scatter;
+      const twist = 40 * bump + 160 * scatter;
       const w = Math.max(0, lerp(p.w, q.w, m));
       const h = Math.max(0, lerp(p.h, q.h, m));
       const cx = lerp(p.x, q.x, m) + s.x * spread;
@@ -939,18 +938,6 @@
   if (hasStage) {
     gsap.ticker.add(render);
     ScrollTrigger.addEventListener("refresh", buildStops);
-
-    // click the plate and the tiles shake loose, then find their way back
-    plate.addEventListener("click", () => {
-      seeds.forEach((s) => {
-        const a = Math.random() * Math.PI * 2;
-        s.x = Math.cos(a);
-        s.y = Math.sin(a);
-        s.r = Math.random() * 2 - 1;
-      });
-      if (reduced) return;
-      gsap.fromTo(kick, { v: 1 }, { v: 0, duration: 1.4, ease: "elastic.out(1, 0.45)", overwrite: true });
-    });
   }
 
   /* ---------------------------------------------------------
@@ -1451,12 +1438,11 @@
     const yTo = gsap.quickTo(cursor, "y", { duration: 0.35, ease: "power3.out" });
     window.addEventListener("pointermove", (e) => { xTo(e.clientX); yTo(e.clientY); }, { passive: true });
     document.addEventListener("pointerover", (e) => {
-      const el = e.target.closest("[data-cursor], .masonry-item, .plate, .cert-row, a, button, input, textarea");
+      const el = e.target.closest("[data-cursor], .masonry-item, .cert-row, a, button, input, textarea");
       let label = "";
       if (el) {
         if (el.dataset.cursor) label = el.dataset.cursor;
         else if (el.classList.contains("masonry-item")) label = "View";
-        else if (el.classList.contains("plate")) label = "Remix";
         else if (el.classList.contains("cert-row")) label = "Open";
       }
       cursorText.textContent = label;
