@@ -108,6 +108,40 @@ ol, ul { padding: 0; list-style: none; }
   color: var(--acc-ink);
 }
 
+/* Crossed-out words in a heading: the plan, struck through by hand */
+.h2 .nope {
+  position: relative;
+  text-decoration: none;
+  white-space: nowrap;
+  font-weight: 450;
+  color: var(--mute);
+}
+.h2 .nope::after {
+  content: "";
+  position: absolute;
+  left: -3%;
+  right: -3%;
+  top: 54%;
+  height: 0.08em;
+  border-radius: 2px;
+  background: var(--acc);
+  transform: rotate(-4deg);
+  transform-origin: 0 50%;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .h2 .nope::after {
+      animation: nope-strike linear both;
+      animation-timeline: view();
+      animation-range: entry 70% cover 45%;
+    }
+  }
+}
+@keyframes nope-strike {
+  from { transform: rotate(-4deg) scaleX(0); }
+  to { transform: rotate(-4deg) scaleX(1); }
+}
+
 .eyebrow {
   font-family: var(--mono);
   font-size: 12px;
