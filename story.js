@@ -228,6 +228,22 @@
         z(200, 222),
       ],
     },
+    // a ringed planet for the about chapter, head in the sky
+    planet: {
+      tiles: [
+        // ring behind: an orange ellipse with the middle punched out
+        t(200, 205, 344, 92, 46, -16, ACC),
+        t(200, 205, 300, 54, 27, -16, BG),
+        c(200, 200, 168, INK),
+        t(182, 162, 108, 13, 6.5, -16, SUR),
+        // the near edge of the ring crossing in front of the planet
+        t(209, 240, 168, 16, 8, -16, ACC),
+        c(88, 100, 34, PAPER),
+        c(320, 88, 12, MUT),
+        c(84, 310, 8, MUT),
+        c(330, 320, 7, PAPER),
+      ],
+    },
     // a rocket for the work chapter
     rocket: {
       tiles: [
