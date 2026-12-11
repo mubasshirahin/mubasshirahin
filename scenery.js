@@ -211,7 +211,7 @@
   // The scene only lives in the empty margins: anything that carries content
   // (copy, cards, the figure plate, dark sections) gets cut out of it with a
   // feathered edge, so nothing ever sits on top of text.
-  const CLEAR = "#plate, .hero__copy, .scroll-cue, .chapter > *, .dark, .footer, .dock-index";
+  const CLEAR = "#plate, .hero__name, .hero__copy, .scroll-cue, .chapter > *, .dark, .footer, .dock-index";
   let clearEls = [];
   function collectClear() { clearEls = [...document.querySelectorAll(CLEAR)]; }
 
