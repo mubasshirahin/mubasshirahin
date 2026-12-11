@@ -770,13 +770,14 @@
       // still leaving at the top and arriving at the bottom
       st.at = [st.at[0], 0.2 + st.at[1] * 0.35];
       // a side change: the figure crosses while the strip between the two
-      // chapters moves from 80% down the screen to 25%. Before that it has
+      // chapters moves from 50% down the screen to 25%, close to the band the
+      // figure rests in, so it never dives or shoots up. Before that it has
       // ap pixels of scroll to reach the strip, after it lv to settle.
       if (st.flips) {
         st.switch = true;
         st.mid = (st.gapTop + st.gapBot) / 2;
         st.s = Math.max(56, Math.min(geo.size, st.gapBot - st.gapTop - 40));
-        st.y0 = st.mid - vh * 0.8;
+        st.y0 = st.mid - vh * 0.5;
         st.y1 = st.mid - vh * 0.25;
         st.ap = vh * 0.45;
         st.lv = vh * 0.45;
