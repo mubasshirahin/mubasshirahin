@@ -2203,3 +2203,17 @@ html:not(.js) .bars li { --grow: 1; }
 @media (max-width: 559px) {
   .films { grid-template-columns: 1fr; }
 }
+
+/* ---------------------------------------------------------
+   Phone polish: roomier cards, bigger taps, quieter decor
+   --------------------------------------------------------- */
+@media (max-width: 559px) {
+  .edu { padding: 20px 18px; }
+  .edu__head h3 { font-size: 19px; }
+  .edu li { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 0 16px 28px; }
+  .edu li strong { line-height: 1.35; }
+  .edu li span { display: block; line-height: 1.5; }
+  .card__links { gap: 4px 22px; }
+  .card__links a { display: inline-block; padding: 10px 0; }
+  .scenery { opacity: 0.45; }
+}
