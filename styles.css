@@ -338,6 +338,7 @@ html:not(.js) .curtain,
   font-stretch: 112%;
   letter-spacing: -0.01em;
   justify-self: start;
+  white-space: nowrap;
 }
 
 .hud {
@@ -355,6 +356,11 @@ html:not(.js) .curtain,
 }
 
 .nav__links { display: flex; gap: 2px; }
+/* seven links: tighten them before the menu button takes over */
+@media (min-width: 960px) and (max-width: 1180px) {
+  .nav__links a { padding: 8px 9px; font-size: 14px; }
+  .nav__links a span { display: none; }
+}
 .nav__links a {
   display: inline-flex;
   align-items: baseline;
