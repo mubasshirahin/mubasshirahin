@@ -3,7 +3,9 @@
    GAMING_PROFILES  accounts shown at the top
    GAMING_MOBILE    games played on the phone
    STEAM_TOP        most played on Steam in 2025 (Steam Replay 2025), share of playtime
-   STEAM_GAMES      everything played on Steam (from Steam Replay 2025 and recent activity)
+   STEAM_GAMES      every game played on Steam: [app id, name, kind, years played]
+                    from Steam Replay 2024 and 2025 and the profile's recent activity (2026).
+                    The cover comes from the Steam store using the app id.
    ESPORTS          PUBG Mobile certificates and result posters in assets/img/gaming/
      img     file name without ".jpg" (thumbs/ has the small copy)
      event   tournament or scrim
@@ -16,7 +18,7 @@
 */
 
 window.GAMING_PROFILES = [
-  { name: "Steam", handle: "FuriousLichi", url: "https://steamcommunity.com/id/AHi9/", meta: ["Level 13", "25 games", "Chattogram, Bangladesh"] },
+  { name: "Steam", handle: "FuriousLichi", url: "https://steamcommunity.com/id/AHi9/", meta: ["Level 13", "49 games played", "Chattogram, Bangladesh"] },
 ];
 
 window.GAMING_MOBILE = [
@@ -33,15 +35,59 @@ window.STEAM_TOP = [
 ];
 
 window.STEAM_GAMES = [
-  "eFootball", "PUBG: BATTLEGROUNDS", "Tell Me Why", "The Quarry", "Unravel Two", "Brawlhalla",
-  "Portal 2", "Metro Last Light Redux", "Beyond: Two Souls", "Left 4 Dead 2", "Hitman 2",
-  "Call of Juarez: Gunslinger", "Enlisted", "Unsolved Case", "Life is Strange", "The Last Campfire",
-  "Road Redemption", "Faaast Penguin", "War Thunder", "Asphalt Legends", "Overcooked! 2",
-  "Portal: Revolution", "Handy Dandy", "Stardew Valley", "Pumpkin Jack", "The Forest",
-  "The WereCleaner", "Rally Mechanic Simulator", "Sonder", "Crusader Kings II",
+  [1665460, "eFootball", "Sports", [2026, 2025, 2024]],
+  [578080, "PUBG: BATTLEGROUNDS", "Battle royale", [2026]],
+  [1180660, "Tell Me Why", "Story", [2026]],
+  [1449690, "The Walking Dead: The Telltale Definitive Series", "Story", [2025]],
+  [1426210, "It Takes Two", "Co-op", [2025]],
+  [298110, "Far Cry 4", "Action", [2025, 2024]],
+  [1577120, "The Quarry", "Story", [2025]],
+  [1225570, "Unravel Two", "Co-op", [2025, 2024]],
+  [291550, "Brawlhalla", "Fighting", [2025]],
+  [620, "Portal 2", "Puzzle", [2025]],
+  [287390, "Metro Last Light Redux", "Shooter", [2025]],
+  [960990, "Beyond: Two Souls", "Story", [2025]],
+  [550, "Left 4 Dead 2", "Co-op", [2025]],
+  [863550, "Hitman 2", "Stealth", [2025]],
+  [204450, "Call of Juarez: Gunslinger", "Shooter", [2025]],
+  [2051620, "Enlisted", "Shooter", [2025]],
+  [2084050, "Unsolved Case", "Puzzle", [2025]],
+  [319630, "Life is Strange", "Story", [2025]],
+  [990630, "The Last Campfire", "Adventure", [2025]],
+  [300380, "Road Redemption", "Racing", [2025]],
+  [2590150, "Faaast Penguin", "Party", [2025]],
+  [236390, "War Thunder", "Vehicles", [2025]],
+  [1815780, "Asphalt Legends", "Racing", [2025]],
+  [728880, "Overcooked! 2", "Co-op", [2025]],
+  [601360, "Portal: Revolution", "Puzzle", [2025]],
+  [1234400, "Handy Dandy", "Puzzle", [2025]],
+  [1301720, "Escape Room: Der kranke Kollege", "Puzzle", [2025]],
+  [413150, "Stardew Valley", "Farming", [2025]],
+  [1186640, "Pumpkin Jack", "Platformer", [2025]],
+  [242760, "The Forest", "Survival", [2025]],
+  [2795000, "The WereCleaner", "Stealth", [2025]],
+  [3002090, "Rally Mechanic Simulator", "Simulation", [2025]],
+  [2692570, "Sonder", "Indie", [2025]],
+  [203770, "Crusader Kings II", "Strategy", [2025]],
+  [203160, "Tomb Raider", "Action", [2024]],
+  [286690, "Metro 2033 Redux", "Shooter", [2024]],
+  [1677740, "Stumble Guys", "Party", [2024]],
+  [1568400, "Sheepy: A Short Adventure", "Platformer", [2024]],
+  [220, "Half-Life 2", "Shooter", [2024]],
+  [341800, "Keep Talking and Nobody Explodes", "Co-op", [2024]],
+  [320, "Half-Life 2: Deathmatch", "Shooter", [2024]],
+  [866440, "What Never Was", "Puzzle", [2024]],
+  [730, "Counter-Strike 2", "Shooter", [2024]],
+  [1655140, "Alpaca Stacka", "Puzzle", [2024]],
+  [1516240, "Mitoza", "Indie", [2024]],
+  [40990, "Mafia", "Action", [2024]],
+  [1938090, "Call of Duty", "Shooter", [2024]],
+  [1469280, "SuchArt: Creative Space", "Simulation", [2024]],
+  [2456070, "Motorbike Evolution 2024", "Racing", [2024]],
 ];
 
 window.ESPORTS = [
+  { img: "pubg-23", event: "AUST CSE Carnival 4.0, esports (PUBG), Fall 2023 semester", result: "3rd place", team: "Team Stormlike", tier: "podium", date: "2025-03", kind: "certificate" },
   { img: "pubg-08", event: "LDS Elite League, week 23", result: "Champions", team: "Lofty Royal Army", tier: "win", kind: "poster" },
   { img: "pubg-16", event: "3 Match Scrim Season 1, super day qualifiers", result: "1st place", team: "Lofty Royal Army", tier: "win", kind: "poster" },
   { img: "pubg-19", event: "Bangladesh Competitive Championship Season 2", result: "Fan Favourite Award", team: "BDRL Royal", tier: "award", date: "2021-02", kind: "certificate" },

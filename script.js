@@ -708,7 +708,52 @@
   }
   const shelf = $("#steamShelf");
   if (shelf && window.STEAM_GAMES) {
-    window.STEAM_GAMES.forEach((name) => shelf.appendChild(el("li", "", name)));
+    const games = window.STEAM_GAMES;
+    const items = games.map(([id, name, kind, years], i) => {
+      const li = el("li", "glib__item reveal");
+      const a = el("a", "glib__card");
+      a.href = "https://store.steampowered.com/app/" + id + "/";
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.dataset.cursor = "Steam";
+      const cover = el("span", "glib__cover");
+      cover.appendChild(el("span", "glib__fallback", name));
+      const img = el("img");
+      img.src = "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/header.jpg";
+      img.alt = "";
+      img.loading = i < 8 ? "eager" : "lazy";
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.addEventListener("error", () => img.remove());
+      cover.appendChild(img);
+      const body = el("span", "glib__body");
+      body.append(el("b", "glib__name", name));
+      const meta = el("span", "glib__meta");
+      meta.appendChild(el("span", "", kind));
+      years.forEach((y) => meta.appendChild(el("i", "", String(y))));
+      body.appendChild(meta);
+      a.append(cover, body);
+      li.appendChild(a);
+      shelf.appendChild(li);
+      return li;
+    });
+
+    const filter = $("#steamFilter");
+    if (filter) {
+      const years = [...new Set(games.flatMap((g) => g[3]))].sort((a, b) => b - a);
+      ["all"].concat(years).forEach((y) => {
+        const n = y === "all" ? games.length : games.filter((g) => g[3].includes(y)).length;
+        const b = el("button", "gfilter__btn", (y === "all" ? "All " : y + " · ") + n);
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(y === "all"));
+        b.addEventListener("click", () => {
+          items.forEach((li, i) => (li.hidden = y !== "all" && !games[i][3].includes(y)));
+          $$(".gfilter__btn", filter).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+        });
+        filter.appendChild(b);
+      });
+    }
   }
 
   const eGrid = $("#esportsGrid");
