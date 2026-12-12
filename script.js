@@ -319,7 +319,7 @@
     if (lbMode === "travel") {
       const p = travelSet[lbIndex];
       lbImage.src = p.src;
-      lbImage.alt = "Photograph by Mubasshir Ahin from " + p.title;
+      lbImage.alt = p.alt || "Photograph by Mubasshir Ahin from " + p.title;
       lbTitle.textContent = p.title;
       lbCount.textContent = lbIndex + 1 + " of " + travelSet.length;
     } else if (lbMode === "gallery") {
@@ -662,6 +662,123 @@
           visible ? maps[current].start() : maps[current].stop();
         });
       }, { threshold: 0.15 }).observe(frame);
+    }
+  }
+
+  /* ---------- gaming page (data in assets/gaming-data.js) ---------- */
+  const gProfiles = $("#gamingProfiles");
+  if (gProfiles && window.GAMING_PROFILES) {
+    window.GAMING_PROFILES.forEach((p) => {
+      const a = el("a", "gcard gcard--steam reveal");
+      a.href = p.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.dataset.cursor = "Open";
+      const head = el("div", "gcard__head");
+      head.append(el("span", "gcard__tag", p.name), el("span", "gcard__arrow", "↗"));
+      a.append(head, el("p", "gcard__handle", p.handle));
+      const meta = el("p", "gcard__meta");
+      p.meta.forEach((m) => meta.appendChild(el("span", "", m)));
+      a.appendChild(meta);
+      gProfiles.appendChild(a);
+    });
+    const phone = el("div", "gcard gcard--phone reveal");
+    const head = el("div", "gcard__head");
+    head.append(el("span", "gcard__tag", "On the phone"), el("span", "gcard__arrow", String((window.GAMING_MOBILE || []).length).padStart(2, "0")));
+    phone.appendChild(head);
+    const list = el("ul", "gmobile");
+    (window.GAMING_MOBILE || []).forEach((g) => {
+      const li = el("li");
+      li.append(el("b", "", g.name), el("span", "", g.note));
+      list.appendChild(li);
+    });
+    phone.appendChild(list);
+    gProfiles.appendChild(phone);
+  }
+
+  const steamTop = $("#steamTop");
+  if (steamTop && window.STEAM_TOP) {
+    window.STEAM_TOP.forEach(([name, share], i) => {
+      const row = el("div", "gtop__row reveal");
+      row.style.setProperty("--share", share + "%");
+      row.append(el("span", "gtop__rank", "#" + (i + 1)), el("b", "gtop__name", name), el("span", "gtop__share", share + "% of 2025"));
+      row.appendChild(el("i", "gtop__bar"));
+      steamTop.appendChild(row);
+    });
+  }
+  const shelf = $("#steamShelf");
+  if (shelf && window.STEAM_GAMES) {
+    window.STEAM_GAMES.forEach((name) => shelf.appendChild(el("li", "", name)));
+  }
+
+  const eGrid = $("#esportsGrid");
+  const eList = window.ESPORTS || [];
+  if (eGrid && eList.length) {
+    const fmt = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric" });
+    const when = (d) => {
+      if (!d) return "";
+      const [y, m] = d.split("-");
+      return m ? fmt.format(new Date(Number(y), Number(m) - 1, 1)) : y;
+    };
+    const tiers = { win: "Wins", podium: "Podiums", final: "Finals", award: "Awards" };
+    const count = (t) => eList.filter((e) => e.tier === t).length;
+
+    const stats = $("#esportsStats");
+    if (stats) {
+      [[count("win"), "wins"], [count("podium"), "podium finishes"], [count("final"), "finals reached"], [count("award"), "fan favourite award"]].forEach(([v, l]) => {
+        const row = el("div");
+        row.append(el("dd", "", String(v)), el("dt", "", l));
+        stats.appendChild(row);
+      });
+    }
+
+    let shown = eList;
+    const cards = eList.map((e, i) => {
+      const b = el("button", "gcert reveal gcert--" + e.tier);
+      b.type = "button";
+      b.dataset.cursor = "View";
+      b.setAttribute("aria-label", e.result + ", " + e.event + ". Open full size");
+      const fig = el("span", "gcert__img");
+      const img = el("img");
+      img.src = "assets/img/gaming/thumbs/" + e.img + ".jpg";
+      img.alt = "";
+      img.loading = i < 6 ? "eager" : "lazy";
+      img.decoding = "async";
+      fig.append(img, el("span", "gcert__kind", e.kind));
+      const body = el("span", "gcert__body");
+      body.append(el("span", "gcert__result", e.result), el("span", "gcert__event", e.event));
+      const meta = el("span", "gcert__meta");
+      meta.append(el("span", "", e.team));
+      if (e.date) meta.append(el("span", "", when(e.date)));
+      body.appendChild(meta);
+      b.append(fig, body);
+      b.addEventListener("click", () => {
+        travelSet = shown.map((x) => ({
+          src: "assets/img/gaming/" + x.img + ".jpg",
+          title: x.result + " · " + x.event + (x.date ? " · " + when(x.date) : ""),
+          alt: x.kind + " for " + x.team + ": " + x.result + ", " + x.event,
+        }));
+        openLightbox(shown.indexOf(e), "travel");
+      });
+      eGrid.appendChild(b);
+      return b;
+    });
+
+    const filter = $("#esportsFilter");
+    if (filter) {
+      const keys = ["all"].concat(Object.keys(tiers).filter((t) => count(t)));
+      keys.forEach((k) => {
+        const b = el("button", "gfilter__btn", k === "all" ? "All " + eList.length : tiers[k] + " " + count(k));
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(k === "all"));
+        b.addEventListener("click", () => {
+          shown = k === "all" ? eList : eList.filter((e) => e.tier === k);
+          cards.forEach((c, i) => (c.hidden = !shown.includes(eList[i])));
+          $$(".gfilter__btn", filter).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+        });
+        filter.appendChild(b);
+      });
     }
   }
 })();

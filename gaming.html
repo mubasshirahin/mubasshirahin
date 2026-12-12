@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gaming — Mubasshir Ahin</title>
+  <meta name="description" content="Games Mubasshir Ahin plays on Steam and mobile, and PUBG Mobile esports certificates with BDRL Royal from 2020 and 2021." />
+  <meta name="theme-color" content="#eceee9" />
+  <meta property="og:title" content="Gaming — Mubasshir Ahin" />
+  <meta property="og:description" content="Steam, mobile games and PUBG Mobile esports certificates." />
+  <meta property="og:image" content="assets/img/projects/tolet-shot-hero.png" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23121412'/%3E%3Crect x='14' y='14' width='10' height='10' rx='2' fill='%23ff5a1f'/%3E%3Crect x='27' y='14' width='10' height='10' rx='2' fill='%23eceee9'/%3E%3Crect x='40' y='14' width='10' height='10' rx='2' fill='%23eceee9'/%3E%3Crect x='14' y='27' width='10' height='10' rx='2' fill='%23eceee9'/%3E%3Crect x='27' y='27' width='10' height='10' rx='2' fill='%23ff5a1f'/%3E%3Crect x='40' y='27' width='10' height='10' rx='2' fill='%23eceee9'/%3E%3Crect x='14' y='40' width='10' height='10' rx='2' fill='%23eceee9'/%3E%3Crect x='27' y='40' width='10' height='10' rx='2' fill='%23eceee9'/%3E%3Crect x='40' y='40' width='10' height='10' rx='2' fill='%23ff5a1f'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="page-sub page-gaming">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- curtain: nine panels that open the page and close it on the way out -->
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <div class="curtain__grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="curtain__meta"><span>loading level</span><b id="curtainCount">000</b></p>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="nav__brand" href="index.html" aria-label="Mubasshir Ahin, home">
+      <span class="hud" id="hud" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span>Mubasshir Ahin</span>
+    </a>
+
+    <nav class="nav__links" id="navLinks" aria-label="Main">
+      <a href="index.html#about"><span>02</span>About</a>
+      <a href="index.html#work"><span>03</span>Work</a>
+      <a href="index.html#skills"><span>05</span>Skills</a>
+      <a href="photos.html"><span>↗</span>Photos</a>
+      <a href="videos.html"><span>↗</span>Videos</a>
+      <a href="travel.html"><span>↗</span>Travel</a>
+      <a href="gaming.html" aria-current="page"><span>↗</span>Gaming</a>
+      <a class="nav__links-cta" href="index.html#contact"><span>07</span>Contact</a>
+    </nav>
+
+    <div class="nav__end">
+      <span class="nav__clock" aria-label="Local time in Dhaka"><i class="pulse" aria-hidden="true"></i><span id="navClock">--:--</span> Dhaka</span>
+      <a class="btn btn--ink btn--sm" href="index.html#contact">Hire me</a>
+      <button class="nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
+    </div>
+    <span class="nav__progress" id="progress" aria-hidden="true"></span>
+  </header>
+
+  <!-- The figure: nine tiles on a dark plate that rebuild themselves for every chapter -->
+  <div class="stage" id="stage" aria-hidden="true">
+    <div class="plate" id="plate">
+      <svg class="plate__svg" viewBox="0 0 400 400">
+        <g transform="translate(20 4) scale(0.9)">
+          <g class="plate__edges" id="stageEdges">
+            <line x1="200" y1="110" x2="130" y2="200" /><line x1="200" y1="110" x2="270" y2="200" />
+            <line x1="130" y1="200" x2="95" y2="290" /><line x1="130" y1="200" x2="165" y2="290" />
+            <line x1="270" y1="200" x2="235" y2="290" /><line x1="270" y1="200" x2="305" y2="290" />
+          </g>
+          <g id="stageTiles"></g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- chapter index under the plate (wide screens) -->
+  <nav class="dock-index" id="dockIndex" aria-label="Chapters">
+    <a href="#intro" data-for="intro">01</a>
+    <a href="#play" data-for="play">02</a>
+    <a href="#shelf" data-for="shelf">03</a>
+    <a href="#esports" data-for="esports">04</a>
+    <a href="#next" data-for="next">05</a>
+    <span class="dock-index__label" id="dockLabel">intro</span>
+  </nav>
+
+  <div class="cursor" id="cursor" aria-hidden="true"><span id="cursorText"></span></div>
+
+  <main id="main">
+    <!-- 01 INTRO -->
+    <section class="hero hero--sub" id="intro">
+      <h1 class="hero__name"><span class="hero__first">Gaming</span></h1>
+
+      <div class="hero__top">
+        <div class="hero__slot" id="heroSlot" data-shape="gamepad" data-label="Player one"></div>
+        <div class="hero__copy">
+          <p class="kicker hero__in"><i class="pulse" aria-hidden="true"></i>Steam · mobile · PUBG Mobile scrims</p>
+          <p class="hero__title" id="heroTitle">Story games on the PC, <em>squads</em> on the phone.</p>
+          <p class="hero__lead hero__in">
+            In 2020 and 2021 I played PUBG Mobile scrims and leagues with BDRL Royal and picked up a stack of certificates. These days it's story games and co-op on Steam, and eFootball, Clash of Clans and Clash Royale on the phone.
+          </p>
+          <dl class="spec spec--3 hero__in">
+            <div><dt>On Steam</dt><dd><b data-count="25">25</b> games</dd></div>
+            <div><dt>Certificates</dt><dd><b data-count="22">22</b></dd></div>
+            <div><dt>Find me</dt><dd><a href="https://steamcommunity.com/id/AHi9/" target="_blank" rel="noopener">Steam ↗</a></dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <a class="scroll-cue" id="scrollCue" href="#play">
+        <span class="scroll-cue__box"><i></i></span>
+        scroll to explore
+      </a>
+    </section>
+
+    <!-- 02 WHAT I PLAY -->
+    <section class="chapter" id="play" data-shape="gamepad" data-label="Playing">
+      <div class="chapter__inner chapter__inner--wide">
+        <header class="chapter__head">
+          <p class="eyebrow">02 <span>/ playing</span></p>
+          <h2 class="h2" data-split>What I <em>play</em></h2>
+        </header>
+        <p class="lead" data-split>The Steam numbers come from my Steam Replay 2025. The phone games don't keep a public record, so they're just listed.</p>
+        <div class="gstack" id="gamingProfiles"></div>
+      </div>
+    </section>
+
+    <!-- 03 STEAM SHELF -->
+    <section class="chapter is-flip" id="shelf" data-shape="chip" data-label="Library">
+      <div class="chapter__inner chapter__inner--wide">
+        <header class="chapter__head">
+          <p class="eyebrow">03 <span>/ library</span></p>
+          <h2 class="h2" data-split>Played on <em>Steam</em></h2>
+        </header>
+        <div class="gtop" id="steamTop"></div>
+        <ul class="gshelf reveal" id="steamShelf" aria-label="Games played on Steam"></ul>
+      </div>
+    </section>
+
+    <!-- 04 ESPORTS -->
+    <section class="chapter" id="esports" data-shape="medal" data-label="Esports">
+      <div class="chapter__inner chapter__inner--wide">
+        <header class="chapter__head">
+          <p class="eyebrow">04 <span>/ esports</span></p>
+          <h2 class="h2" data-split>PUBG Mobile, <em>2020–21</em></h2>
+        </header>
+        <p class="lead" data-split>Scrims, weekly leagues and a few big finals with BDRL Royal and BDRL Royal Army. Every certificate and result poster I kept is here. Click one to see it full size.</p>
+        <dl class="atlas-stats reveal" id="esportsStats"></dl>
+        <div class="gfilter reveal" id="esportsFilter" role="group" aria-label="Filter results"></div>
+        <div class="gcerts" id="esportsGrid"></div>
+      </div>
+    </section>
+
+    <div class="dark" id="dark">
+      <section class="chapter" id="next" data-shape="suitcase" data-label="Away">
+        <div class="chapter__inner">
+          <header class="chapter__head">
+            <p class="eyebrow">05 <span>/ offline</span></p>
+            <h2 class="h2" data-split>When I'm not <em>playing</em></h2>
+          </header>
+          <p class="lead" data-split>I'm usually out with a camera. Sixteen trips are pinned on a 3D map in the travel log.</p>
+          <p class="btn-row reveal">
+            <a class="btn btn--accent" href="travel.html">Open the travel log</a>
+            <a class="btn btn--line" href="photos.html">Open the photos</a>
+          </p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>© <span id="year">2026</span> Mubasshir Ahin</span>
+        <span>Built by hand with HTML, CSS, JavaScript and GSAP</span>
+        <span class="footer__mono">EOF · 23.81°N 90.41°E</span>
+      </footer>
+    </div>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+    <div class="lightbox__top">
+      <span id="lbTitle"></span>
+      <span class="lightbox__count" id="lbCount"></span>
+      <button class="btn btn--line btn--sm" id="lbClose" type="button">Close <kbd>Esc</kbd></button>
+    </div>
+    <button class="lightbox__nav lightbox__nav--prev" id="lbPrev" type="button" aria-label="Previous image">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <figure class="lightbox__figure"><img id="lbImage" src="" alt="" /></figure>
+    <button class="lightbox__nav lightbox__nav--next" id="lbNext" type="button" aria-label="Next image">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script src="assets/gaming-data.js"></script>
+  <script src="script.js"></script>
+  <script src="story.js"></script>
+  <script src="scenery.js"></script>
+</body>
+</html>
