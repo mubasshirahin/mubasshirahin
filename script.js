@@ -722,10 +722,12 @@
     };
     const tiers = { win: "Wins", podium: "Podiums", final: "Finals", award: "Awards" };
     const count = (t) => eList.filter((e) => e.tier === t).length;
+    // one per event: a certificate and a poster of the same result count once
+    const events = (t) => new Set(eList.filter((e) => e.tier === t).map((e) => e.same || e.img)).size;
 
     const stats = $("#esportsStats");
     if (stats) {
-      [[count("win"), "wins"], [count("podium"), "podium finishes"], [count("final"), "finals reached"], [count("award"), "fan favourite award"]].forEach(([v, l]) => {
+      [[events("win"), "wins"], [events("podium"), "podium finishes"], [events("final"), "finals reached"], [events("award"), "fan favourite award"]].forEach(([v, l]) => {
         const row = el("div");
         row.append(el("dd", "", String(v)), el("dt", "", l));
         stats.appendChild(row);
