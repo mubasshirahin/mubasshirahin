@@ -135,11 +135,19 @@ old `photo*.jpg` files first if the new set is smaller.
 powershell -ExecutionPolicy Bypass -File tools/build-images.ps1 -PhotoSource "E:\PHOTOGRAPHY"
 ```
 
-## CV
+## CV and resume
 
-The "Download CV" buttons serve `assets/Mubasshir_Ahin_CV.pdf`. Its source is
-`tools/cv/cv.html` (one A4 page). Edit the HTML, then rebuild the PDF with
-headless Edge or Chrome:
+There are two documents, both CSE only (no photography, travel or gaming):
+
+| File | Source | Length |
+| --- | --- | --- |
+| `assets/Mubasshir_Ahin_CV.pdf` | `tools/cv/cv.html` | full CV, two A4 pages |
+| `assets/Mubasshir_Ahin_Resume.pdf` | `tools/cv/resume.html` | one A4 page, for developer jobs |
+
+Both share `tools/cv/doc.css`: one column, plain text and standard section
+names, so applicant tracking systems can read them. The "Download CV" buttons
+serve the CV; the contact section also links the resume. Edit the HTML, then
+rebuild both PDFs with headless Edge or Chrome:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/build-cv.ps1
