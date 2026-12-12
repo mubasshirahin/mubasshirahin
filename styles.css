@@ -1775,6 +1775,8 @@ html:not(.js) .bars li { --grow: 1; }
 .glib__meta span { margin-right: 2px; }
 .glib__meta i { font-style: normal; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line); }
 #steamFilter { margin-top: 26px; }
+.gsub { margin-top: 56px; font-size: clamp(22px, 2.6vw, 30px); font-weight: 700; font-stretch: 112%; letter-spacing: -0.02em; }
+.gsub__note { margin: 6px 0 18px; font-family: var(--mono); font-size: 12px; color: var(--mute); }
 .gfilter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .gfilter__btn { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); font: 500 13px/1 var(--sans); color: var(--ink); transition: background 0.3s var(--ease), color 0.3s var(--ease); }
 .gfilter__btn:hover { border-color: var(--ink); }

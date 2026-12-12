@@ -810,34 +810,42 @@
       steamTop.appendChild(row);
     });
   }
-  const shelf = $("#steamShelf");
-  if (shelf && window.STEAM_GAMES) {
-    const games = window.STEAM_GAMES;
-    const items = games.map(([id, name, kind, years], i) => {
-      const li = el("li", "glib__item reveal");
-      const a = el("a", "glib__card");
-      a.href = "https://store.steampowered.com/app/" + id + "/";
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.dataset.cursor = "Steam";
-      const cover = el("span", "glib__cover");
-      cover.appendChild(el("span", "glib__fallback", name));
+  // one cover card for the game shelves; id is a Steam app id for the cover art, or null
+  const gameCard = (id, href, cursor, name, kind, tags, eager) => {
+    const li = el("li", "glib__item reveal");
+    const a = el("a", "glib__card");
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.dataset.cursor = cursor;
+    const cover = el("span", "glib__cover");
+    cover.appendChild(el("span", "glib__fallback", name));
+    if (id) {
       const img = el("img");
       img.src = "https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/header.jpg";
       img.alt = "";
-      img.loading = i < 8 ? "eager" : "lazy";
+      img.loading = eager ? "eager" : "lazy";
       img.decoding = "async";
       img.referrerPolicy = "no-referrer";
       img.addEventListener("error", () => img.remove());
       cover.appendChild(img);
-      const body = el("span", "glib__body");
-      body.append(el("b", "glib__name", name));
-      const meta = el("span", "glib__meta");
-      meta.appendChild(el("span", "", kind));
-      years.forEach((y) => meta.appendChild(el("i", "", String(y))));
-      body.appendChild(meta);
-      a.append(cover, body);
-      li.appendChild(a);
+    }
+    const body = el("span", "glib__body");
+    body.append(el("b", "glib__name", name));
+    const meta = el("span", "glib__meta");
+    meta.appendChild(el("span", "", kind));
+    tags.forEach((t) => meta.appendChild(el("i", "", t)));
+    body.appendChild(meta);
+    a.append(cover, body);
+    li.appendChild(a);
+    return li;
+  };
+
+  const shelf = $("#steamShelf");
+  if (shelf && window.STEAM_GAMES) {
+    const games = window.STEAM_GAMES;
+    const items = games.map(([id, name, kind, years], i) => {
+      const li = gameCard(id, "https://store.steampowered.com/app/" + id + "/", "Steam", name, kind, years.map(String), i < 8);
       shelf.appendChild(li);
       return li;
     });
@@ -858,6 +866,13 @@
         filter.appendChild(b);
       });
     }
+  }
+
+  const otherShelf = $("#otherShelf");
+  if (otherShelf && window.OTHER_GAMES) {
+    window.OTHER_GAMES.forEach(([id, name, kind, status, href]) => {
+      otherShelf.appendChild(gameCard(id, href, "Open", name, kind, [status], false));
+    });
   }
 
   const eGrid = $("#esportsGrid");

@@ -6,6 +6,8 @@
    STEAM_GAMES      every game played on Steam: [app id, name, kind, years played]
                     from Steam Replay 2024 and 2025 and the profile's recent activity (2026).
                     The cover comes from the Steam store using the app id.
+   OTHER_GAMES      games played outside this Steam account: [steam app id or null, name, kind, status, link]
+                    The app id is only used for the cover art; null shows the name instead.
    ESPORTS          PUBG Mobile certificates and result posters in assets/img/gaming/
      img     file name without ".jpg" (thumbs/ has the small copy)
      event   tournament or scrim
@@ -84,6 +86,16 @@ window.STEAM_GAMES = [
   [1938090, "Call of Duty", "Shooter", [2024]],
   [1469280, "SuchArt: Creative Space", "Simulation", [2024]],
   [2456070, "Motorbike Evolution 2024", "Racing", [2024]],
+];
+
+window.OTHER_GAMES = [
+  [220240, "Far Cry 3", "Action", "Completed", "https://store.steampowered.com/app/220240/"],
+  [203160, "Tomb Raider", "Action adventure", "Completed", "https://store.steampowered.com/app/203160/"],
+  [1174180, "Red Dead Redemption 2", "Open world", "Played", "https://store.steampowered.com/app/1174180/"],
+  [1888930, "The Last of Us", "Story", "Played", "https://store.steampowered.com/app/1888930/"],
+  [2215430, "Ghost of Tsushima", "Open world", "Played", "https://store.steampowered.com/app/2215430/"],
+  [2358720, "Black Myth: Wukong", "Action RPG", "Played", "https://store.steampowered.com/app/2358720/"],
+  [null, "Valorant", "Shooter", "Played", "https://playvalorant.com/"],
 ];
 
 window.ESPORTS = [
