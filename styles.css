@@ -992,6 +992,7 @@ html:not(.js) .dock-index { display: none; }
 }
 .readout div:first-child b { color: var(--acc); }
 .readout b.is-plus::after { content: "+"; }
+.bars__note { margin-top: 12px; font-family: var(--mono); font-size: 12px; color: var(--mute); }
 
 .bars { display: grid; gap: 4px; }
 .bars li {
