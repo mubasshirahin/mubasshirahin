@@ -16,7 +16,7 @@ CSE student at **Ahsanullah University of Science and Technology** in Dhaka. I b
 
 ### Problem solving
 
-377 solved on [Codeforces](https://codeforces.com/profile/grumpyonion), plus LeetCode, CodeChef, AtCoder and VJudge. All of it on [Codolio](https://codolio.com/profile/mubasshir.ahin).
+540+ problems solved: 378 on [Codeforces](https://codeforces.com/profile/grumpyonion), plus LeetCode, AtCoder, CodeChef, Toph and others. All of it on [Codolio](https://codolio.com/profile/mubasshir.ahin).
 
 ### Elsewhere
 
