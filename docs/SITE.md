@@ -82,6 +82,11 @@ The included `.nojekyll` file tells GitHub Pages to serve the assets as-is.
 > If you want the site at `https://<username>.github.io/`, name the repository
 > `<username>.github.io` instead.
 
+GitHub Pages lets browsers cache CSS and JS for 10 minutes. Every page loads
+`styles.css`, `script.js`, `story.js` and `scenery.js` with a `?v=YYYYMMDD` tag.
+After changing any of them, bump that tag in all five HTML files so visitors get
+the new files straight away instead of a mix of new HTML and old CSS.
+
 ## Updating content
 
 - **Text, links, socials, education:** edit `index.html`.
