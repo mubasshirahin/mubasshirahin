@@ -578,6 +578,8 @@ html:not(.js) .dock-index { display: none; }
   text-wrap: balance;
 }
 .rotor { white-space: nowrap; }
+/* the cycling word gets a line of its own, so swapping it never re-wraps the heading */
+.rotor-line { display: block; white-space: nowrap; }
 .hero__lead { max-width: 54ch; font-size: 17.5px; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
