@@ -964,6 +964,11 @@ html:not(.js) .dock-index { display: none; }
   .card__media { aspect-ratio: auto; min-height: 100%; }
   .card__body { padding: 28px; }
 }
+/* phones and tablets: story.js pins each card once its bottom is in view */
+@media (max-width: 1179px) {
+  .work.is-stacking { gap: 14vh; }
+  .work.is-stacking .card { position: sticky; }
+}
 /* stacking needs room: wide and tall screens only */
 @media (min-width: 1180px) and (min-height: 720px) {
   .work { gap: 18vh; }

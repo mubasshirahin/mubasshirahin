@@ -1399,6 +1399,55 @@
     return () => $$(".card__shade").forEach((s) => s.remove());
   });
 
+  // phones and tablets: a card is often taller than the screen, so each one
+  // scrolls until its bottom (the links) is in view, then pins there while the
+  // next card slides over it and the one underneath sinks back
+  mm.add("(max-width: 1179px)", () => {
+    if (reduced) return;
+    const work = $(".work");
+    const cards = $$(".work .card");
+    if (!work || cards.length < 2) return;
+    const tops = [];
+    const place = () => {
+      cards.forEach((card, k) => {
+        tops[k] = Math.round(Math.min(navH() + 12 + k * 10, window.innerHeight - card.offsetHeight - 12));
+        card.style.top = tops[k] + "px";
+      });
+    };
+    work.classList.add("is-stacking");
+    place();
+    // re-measure before every refresh (resize, fonts loading, images settling)
+    ScrollTrigger.addEventListener("refreshInit", place);
+    const shades = [];
+    cards.forEach((card, k) => {
+      const next = cards[k + 1];
+      if (!next) return;
+      const shade = document.createElement("span");
+      shade.className = "card__shade";
+      card.appendChild(shade);
+      shades.push(shade);
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: next,
+            start: "top bottom",
+            end: () => "top " + tops[k + 1] + "px",
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        })
+        .to(card, { scale: 0.94, ease: "none" }, 0)
+        .to(shade, { opacity: 0.5, ease: "none" }, 0);
+    });
+    ScrollTrigger.refresh();
+    return () => {
+      ScrollTrigger.removeEventListener("refreshInit", place);
+      work.classList.remove("is-stacking");
+      cards.forEach((card) => (card.style.top = ""));
+      shades.forEach((s) => s.remove());
+    };
+  });
+
   /* ---------------------------------------------------------
      Photos: columns drift at different speeds
      --------------------------------------------------------- */
