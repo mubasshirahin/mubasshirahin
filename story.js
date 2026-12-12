@@ -1074,12 +1074,23 @@
   }
 
   if (!reduced) {
-    // on phones the copy sits right under the figure's path, so it only fades
-    gsap.to(".hero__copy", {
-      y: () => (window.innerWidth >= WIDE ? -80 : 0),
-      opacity: 0,
-      ease: "none",
-      scrollTrigger: { trigger: ".hero", start: "top top", end: "60% top", scrub: true, invalidateOnRefresh: true },
+    const heroMM = gsap.matchMedia();
+    heroMM.add(`(min-width: ${WIDE}px)`, () => {
+      gsap.to(".hero__copy", {
+        y: -80,
+        opacity: 0,
+        ease: "none",
+        scrollTrigger: { trigger: ".hero", start: "top top", end: "60% top", scrub: true, invalidateOnRefresh: true },
+      });
+    });
+    // on phones the copy sits low in a tall hero, so it stays fully readable
+    // and only fades while it is actually leaving the top of the screen
+    heroMM.add(`(max-width: ${WIDE - 1}px)`, () => {
+      gsap.to(".hero__copy", {
+        opacity: 0,
+        ease: "none",
+        scrollTrigger: { trigger: ".hero__copy", start: "40% top", end: "bottom top", scrub: true, invalidateOnRefresh: true },
+      });
     });
     gsap.to("#scrollCue", { opacity: 0, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "+=160", scrub: true } });
   }
