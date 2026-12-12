@@ -1,6 +1,6 @@
 /* 3D maps for travel.html.
    TravelMaps.bangladesh(): the district map as a tilted slab, visited districts raised and lit,
-                            built from stacked SVG layers in CSS 3D. Tilts toward the pointer.
+                            built from stacked SVG layers in CSS 3D. Drag to spin and tilt it.
    TravelMaps.globe():      a dotted globe on canvas, drawn from assets/world-map.js, with flight
                             arcs from home to every country. Drag to spin it. */
 (function () {
@@ -34,21 +34,33 @@
 
   /* ---------------------------------------------------------
      Bangladesh: a slab in CSS 3D
+     Drag (or swipe sideways) to spin it, drag up and down to tilt.
      --------------------------------------------------------- */
-  function bangladesh({ map, been, home, onHover, onPick }) {
+  function bangladesh({ map, been, home, describe, onHover, onPick }) {
     const W = map.w, H = map.h;
     const uid = "bd" + Math.random().toString(36).slice(2, 7);
     const root = div("bd3d");
     const tilt = div("bd3d__tilt");
     tilt.style.aspectRatio = W + " / " + H;
     root.appendChild(tilt);
+    root.style.setProperty("--land", "url(#" + uid + "-gl)");
+    root.style.setProperty("--lit", "url(#" + uid + "-gb)");
 
     // shared shapes, drawn once and reused by every layer through <use>
     const defsSvg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", class: "bd3d__defs" });
     const defs = svgEl("defs");
     const all = svgEl("path", { id: uid + "-land", d: map.districts.map((d) => d.d).join("") });
     const lit = svgEl("path", { id: uid + "-been", d: map.districts.filter((d) => been.has(d.name)).map((d) => d.d).join("") });
-    defs.append(all, lit);
+    const grad = (id, stops) => {
+      const g = svgEl("linearGradient", { id: uid + "-" + id, x1: "0", y1: "0", x2: "0.4", y2: "1", gradientUnits: "objectBoundingBox" });
+      stops.forEach(([o, c]) => g.appendChild(svgEl("stop", { offset: o, "stop-color": c })));
+      return g;
+    };
+    defs.append(
+      all, lit,
+      grad("gl", [["0", "#4a534d"], ["0.55", "#353c38"], ["1", "#262b28"]]),
+      grad("gb", [["0", "#ff8a52"], ["0.5", "#ff5a1f"], ["1", "#d9400c"]])
+    );
     defsSvg.appendChild(defs);
     root.appendChild(defsSvg);
 
@@ -60,9 +72,26 @@
       return s;
     };
 
-    // floor grid and a soft shadow under the slab
+    // floor: grid, sea rings and the neighbours' names, all under the slab
     const floor = div("bd3d__floor");
     tilt.appendChild(floor);
+    const sea = svgEl("svg", { viewBox: "0 0 " + W + " " + H, class: "bd3d__layer bd3d__sea", "aria-hidden": "true" });
+    sea.style.transform = "translateZ(-2px)";
+    [60, 110, 160].forEach((r, i) => sea.appendChild(svgEl("circle", { cx: 200, cy: 560, r, class: "bd3d__ring", style: "animation-delay:" + i * -1.6 + "s" })));
+    [["BAY OF BENGAL", 205, 548, "is-sea"], ["INDIA", 34, 250, ""], ["MYANMAR", 372, 430, ""], ["INDIA", 300, 120, ""]].forEach(([t, x, y, c]) => {
+      const n = svgEl("text", { x, y, class: "bd3d__geo " + c, "text-anchor": "middle" });
+      n.textContent = t;
+      sea.appendChild(n);
+    });
+    const compass = svgEl("g", { class: "bd3d__compass", transform: "translate(368 40)" });
+    compass.appendChild(svgEl("circle", { r: 14 }));
+    compass.appendChild(svgEl("path", { d: "M0 -10L4 2L0 0L-4 2Z" }));
+    const nt = svgEl("text", { y: -18, "text-anchor": "middle" });
+    nt.textContent = "N";
+    compass.appendChild(nt);
+    sea.appendChild(compass);
+    tilt.appendChild(sea);
+
     const shadow = layer("bd3d__shadow", -1, "land", "#000");
     shadow.style.transform = "translateZ(-2px) translate(10px, 16px)";
 
@@ -70,8 +99,8 @@
     const BASE = 12, STEP = 1.3;
     for (let i = 0; i < BASE; i++) {
       const t = i / (BASE - 1);
-      const c = Math.round(lerp(14, 40, t));
-      layer("", i * STEP, "land", "rgb(" + c + "," + (c + 4) + "," + (c + 2) + ")");
+      const c = Math.round(lerp(12, 46, t));
+      layer("", i * STEP, "land", "rgb(" + c + "," + (c + 5) + "," + (c + 2) + ")");
     }
     const topZ = BASE * STEP;
 
@@ -91,18 +120,51 @@
     litFace.style.transform = "translateZ(" + litZ + "px)";
     tilt.appendChild(litFace);
 
+    // a tooltip that follows the pointer
+    const tip = div("bd3d__tip");
+    tip.setAttribute("aria-hidden", "true");
+    root.appendChild(tip);
+    const showTip = (name, e) => {
+      const info = describe ? describe(name) : { sub: "" };
+      tip.innerHTML = "<b></b><small></small>";
+      tip.firstChild.textContent = name;
+      tip.lastChild.textContent = info.sub;
+      tip.className = "bd3d__tip is-on" + (info.kind ? " is-" + info.kind : "");
+      moveTip(e);
+    };
+    const moveTip = (e) => {
+      const r = root.getBoundingClientRect();
+      tip.style.transform = "translate(" + (e.clientX - r.left + 14) + "px," + (e.clientY - r.top + 14) + "px)";
+    };
+
+    let drag = null, moved = false;
     const paths = new Map();
+    let active = null;
     map.districts.forEach((d) => {
       const isBeen = been.has(d.name), isHome = home.has(d.name);
       const p = svgEl("path", { d: d.d, class: isHome ? "is-home" : isBeen ? "is-been" : "" });
-      p.addEventListener("pointerenter", () => { p.classList.add("is-hover"); onHover(d.name); });
-      p.addEventListener("pointerleave", () => { p.classList.remove("is-hover"); onHover(null); });
-      if (isBeen || isHome) p.addEventListener("click", () => onPick(d.name));
+      p.addEventListener("pointerenter", (e) => {
+        if (drag) return;
+        p.classList.add("is-hover");
+        const b = beams.get(d.name);
+        if (b) b.classList.add("is-hover");
+        onHover(d.name);
+        showTip(d.name, e);
+      });
+      p.addEventListener("pointermove", (e) => { if (!drag) moveTip(e); });
+      p.addEventListener("pointerleave", () => {
+        p.classList.remove("is-hover");
+        const b = beams.get(d.name);
+        if (b) b.classList.remove("is-hover");
+        tip.classList.remove("is-on");
+        onHover(null);
+      });
+      p.addEventListener("click", () => { if (!moved) onPick(d.name); });
       (isBeen && !isHome ? litFace : face).appendChild(p);
       paths.set(d.name, p);
     });
 
-    // a beam of light over every visited district
+    // a beam of light over every visited district, its label always turned to the viewer
     const beams = new Map();
     map.districts.forEach((d) => {
       if (!been.has(d.name) && !home.has(d.name)) return;
@@ -116,29 +178,73 @@
       beams.set(d.name, b);
     });
 
-    // tilt toward the pointer
+    // rotation: rx is the tilt back from flat, rz the spin around the vertical axis
     const rest = { rx: 52, rz: -14 };
     const cur = { rx: 0, rz: 0 }, aim = { rx: rest.rx, rz: rest.rz };
-    let raf = 0, running = false;
+    let spin = 0, raf = 0, running = false;
     const apply = () => {
       tilt.style.transform = "rotateX(" + cur.rx.toFixed(2) + "deg) rotateZ(" + cur.rz.toFixed(2) + "deg)";
+      tilt.style.setProperty("--rz", cur.rz.toFixed(2));
     };
     const loop = () => {
-      cur.rx = lerp(cur.rx, aim.rx, 0.07);
-      cur.rz = lerp(cur.rz, aim.rz, 0.07);
+      if (!drag && Math.abs(spin) > 0.01) { aim.rz += spin; spin *= 0.92; }
+      const k = drag ? 0.25 : 0.08;
+      cur.rx = lerp(cur.rx, aim.rx, k);
+      cur.rz = lerp(cur.rz, aim.rz, k);
       apply();
-      raf = running && (Math.abs(cur.rx - aim.rx) > 0.02 || Math.abs(cur.rz - aim.rz) > 0.02) ? requestAnimationFrame(loop) : 0;
+      const busy = drag || Math.abs(spin) > 0.01 || Math.abs(cur.rx - aim.rx) > 0.02 || Math.abs(cur.rz - aim.rz) > 0.02;
+      raf = running && busy ? requestAnimationFrame(loop) : 0;
     };
     const kick = () => { if (running && !raf) raf = requestAnimationFrame(loop); };
+
+    root.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest(".bd3d__ctrl")) return;
+      drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, id: e.pointerId, t: performance.now() };
+      moved = false;
+      spin = 0;
+    });
     root.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch") return;
-      const r = root.getBoundingClientRect();
-      const dx = (e.clientX - r.left) / r.width - 0.5, dy = (e.clientY - r.top) / r.height - 0.5;
-      aim.rx = rest.rx - dy * 16;
-      aim.rz = rest.rz + dx * 22;
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!moved) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+        moved = true;
+        root.setPointerCapture(e.pointerId); // only now, so a plain click still reaches the district
+        root.classList.add("is-drag");
+        tip.classList.remove("is-on");
+      }
+      const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly;
+      const now = performance.now();
+      aim.rz -= dx * 0.45;
+      aim.rx = clamp(aim.rx - dy * 0.3, 0, 66);
+      spin = clamp((-dx * 0.45) / Math.max(1, (now - drag.t) / 16), -6, 6);
+      drag.lx = e.clientX; drag.ly = e.clientY; drag.t = now;
       kick();
     });
-    root.addEventListener("pointerleave", () => { aim.rx = rest.rx; aim.rz = rest.rz; kick(); });
+    const end = (e) => {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      if (performance.now() - drag.t > 80) spin = 0; // held still before letting go
+      drag = null;
+      root.classList.remove("is-drag");
+      kick();
+      setTimeout(() => (moved = false), 0); // let the click after a drag see it, then clear
+    };
+    root.addEventListener("pointerup", end);
+    root.addEventListener("pointercancel", end);
+    root.addEventListener("lostpointercapture", end);
+
+    // buttons for people who cannot drag
+    const ctrl = div("bd3d__ctrl");
+    [["↺", "Rotate left", () => { aim.rz += 45; }], ["⟲", "Reset the view", () => { aim.rx = rest.rx; aim.rz = rest.rz + Math.round((aim.rz - rest.rz) / 360) * 360; }], ["↻", "Rotate right", () => { aim.rz -= 45; }]].forEach(([icon, label, fn]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bd3d__btn";
+      b.textContent = icon;
+      b.setAttribute("aria-label", label);
+      b.title = label;
+      b.addEventListener("click", () => { spin = 0; fn(); kick(); });
+      ctrl.appendChild(b);
+    });
+    root.appendChild(ctrl);
 
     let focusTimer = 0;
     return {
@@ -146,10 +252,22 @@
       start() {
         running = true;
         if (reduced) { cur.rx = aim.rx; cur.rz = aim.rz; apply(); return; }
-        cur.rx = 8; cur.rz = 0; apply(); // opens from flat
+        if (!cur.rx) { cur.rx = 8; cur.rz = 0; apply(); } // opens from flat the first time
         kick();
       },
       stop() { running = false; cancelAnimationFrame(raf); raf = 0; },
+      select(name) {
+        if (active) {
+          paths.get(active).classList.remove("is-active");
+          const b = beams.get(active);
+          if (b) b.classList.remove("is-active");
+        }
+        active = name && paths.has(name) ? name : null;
+        if (!active) return;
+        paths.get(active).classList.add("is-active");
+        const b = beams.get(active);
+        if (b) b.classList.add("is-active");
+      },
       focus(name) {
         const p = paths.get(name), b = beams.get(name);
         if (!p) return;

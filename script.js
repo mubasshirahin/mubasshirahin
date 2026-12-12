@@ -577,18 +577,121 @@
     let current = null;
 
     if (frame && window.TravelMaps && window.BD_MAP) {
-      defaults.bd = districtsSeen.size + " of 64 districts. Hover one to see the trips, click to jump to it.";
+      const panel = $("#atlasPanel");
+      const divisionOf = new Map(window.BD_MAP.districts.map((d) => [d.name, d.division]));
+      // every dated visit to a district, the same month counted once
+      const districtVisits = (name) => {
+        const dates = new Set();
+        (byDistrict.get(name) || []).forEach((t) => [t.date].concat(t.visits || []).forEach((d) => dates.add(String(d))));
+        return [...dates].sort();
+      };
+      const describe = (name) => {
+        if (homeDistricts.has(name) && !byDistrict.has(name)) return { kind: "home", sub: "home · click to see" };
+        const v = districtVisits(name);
+        if (!v.length) return { kind: "none", sub: "not yet" };
+        const ys = [...new Set(v.map(yearOf))];
+        return { kind: "been", sub: v.length + (v.length === 1 ? " trip" : " trips") + " · " + (ys.length > 1 ? ys[0] + "–" + ys[ys.length - 1] : ys[0]) };
+      };
+
+      const closePanel = () => {
+        if (!panel) return;
+        panel.classList.remove("is-open");
+        panel.hidden = true;
+        panel.parentNode.classList.remove("has-panel");
+        maps.bd.select(null);
+      };
+      const openPanel = (name) => {
+        if (!panel) return;
+        maps.bd.select(name);
+        const list = byDistrict.get(name) || [];
+        const v = districtVisits(name);
+        const isHome = homeDistricts.has(name);
+        panel.replaceChildren();
+
+        const head = el("div", "dpanel__head");
+        const titles = el("div");
+        titles.append(el("p", "dpanel__kicker", (divisionOf.get(name) || "") + " division" + (isHome ? " · home" : "")), el("h3", "dpanel__title", name));
+        const close = el("button", "dpanel__close", "×");
+        close.type = "button";
+        close.setAttribute("aria-label", "Close");
+        close.addEventListener("click", closePanel);
+        head.append(titles, close);
+        panel.appendChild(head);
+
+        if (!v.length) {
+          panel.appendChild(el("p", "dpanel__empty", isHome ? "Home. I live here, so the trips start from here rather than to it." : "Not been yet. It is on the list."));
+        } else {
+          const years = [...new Set(v.map(yearOf))];
+          const stats = el("dl", "dpanel__stats");
+          [[String(v.length), v.length === 1 ? "trip" : "trips"], [String(years.length), years.length === 1 ? "year" : "years"], [String(list.reduce((n, t) => n + (t.photos || []).length, 0)), "frames"]].forEach(([a, b]) => {
+            const r = el("div");
+            r.append(el("dd", "", a), el("dt", "", b));
+            stats.appendChild(r);
+          });
+          panel.appendChild(stats);
+
+          const yrs = el("div", "dpanel__years");
+          years.forEach((y) => {
+            const n = v.filter((d) => yearOf(d) === y).length;
+            const chip = el("span", "dpanel__year", y);
+            if (n > 1) chip.appendChild(el("small", "", "×" + n));
+            yrs.appendChild(chip);
+          });
+          panel.appendChild(yrs);
+
+          list.forEach((t) => {
+            const trip = el("section", "dpanel__trip");
+            const meta = el("p", "dpanel__meta");
+            meta.append(el("b", "", t.place), el("span", "", when(t.date)));
+            trip.appendChild(meta);
+            const grid = el("div", "dpanel__grid");
+            (t.photos || []).forEach((p, k) => {
+              const b = el("button", "dpanel__ph" + (k === 0 ? " is-cover" : ""));
+              b.type = "button";
+              b.dataset.cursor = "View";
+              b.setAttribute("aria-label", "Open photo " + (k + 1) + " from " + t.place);
+              const img = el("img");
+              img.src = "assets/img/travel/" + (k === 0 ? "" : "thumbs/") + p + ".jpg";
+              img.alt = "";
+              img.loading = "lazy";
+              img.decoding = "async";
+              b.appendChild(img);
+              b.addEventListener("click", () => openTrip(t, k));
+              grid.appendChild(b);
+            });
+            trip.appendChild(grid);
+            const go = el("button", "dpanel__go", "Read the trip ↓");
+            go.type = "button";
+            go.addEventListener("click", () => scrollToCard(t));
+            trip.appendChild(go);
+            panel.appendChild(trip);
+          });
+        }
+        panel.hidden = false;
+        panel.parentNode.classList.add("has-panel");
+        panel.scrollTop = 0;
+        requestAnimationFrame(() => panel.classList.add("is-open"));
+        // on phones the panel sits under the map, so bring it into view
+        if (window.matchMedia("(max-width: 900px)").matches) {
+          if (window.__lenis) window.__lenis.scrollTo(panel, { offset: -90 });
+          else panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      };
+
+      defaults.bd = districtsSeen.size + " of 64 districts. Drag to rotate, click a district to see its photos.";
       maps.bd = window.TravelMaps.bangladesh({
         map: window.BD_MAP,
         been: new Set(byDistrict.keys()),
         home: homeDistricts,
+        describe,
         onHover: (name) => {
           if (!name) return (caption.textContent = defaults.bd);
-          const list = byDistrict.get(name);
-          caption.textContent = name + " — " + (list ? tripLine(list) : homeDistricts.has(name) ? "home" : "not yet");
+          caption.textContent = name + " — " + describe(name).sub.replace(" · click to see", "");
         },
-        onPick: (name) => { const list = byDistrict.get(name); if (list) scrollToCard(list[0]); },
+        onPick: openPanel,
       });
+      maps.bd.closePanel = closePanel;
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel && !panel.hidden && (!lightbox || lightbox.hidden)) closePanel(); });
     }
 
     if (frame && window.TravelMaps && window.WORLD_MAP) {
@@ -628,7 +731,8 @@
         frame.dataset.map = key;
         caption.textContent = defaults[key];
         current = key;
-        if (hint) hint.textContent = key === "bd" ? "move the pointer to tilt" : "drag to spin";
+        if (hint) hint.textContent = key === "bd" ? "drag to rotate · click a district" : "drag to spin";
+        if (key !== "bd" && maps.bd && maps.bd.closePanel) maps.bd.closePanel();
         if (placesBox) placesBox.hidden = key !== "world";
         mapButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.map === key)));
         if (visible) maps[key].start();

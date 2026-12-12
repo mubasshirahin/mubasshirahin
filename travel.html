@@ -114,7 +114,7 @@
           <p class="eyebrow">02 <span>/ atlas</span></p>
           <h2 class="h2" data-split>Every place, pinned in <em>3D</em></h2>
         </header>
-        <p class="lead" data-split>Drag the globe, tilt the map. Orange is somewhere I have been, white is home.</p>
+        <p class="lead" data-split>Drag the globe, spin the map, click a district to see its photos. Orange is somewhere I have been, white is home.</p>
 
         <dl class="atlas-stats reveal" id="travelStats"></dl>
 
@@ -124,9 +124,12 @@
               <button class="atlas__tab" type="button" data-map="bd" aria-pressed="true">Bangladesh</button>
               <button class="atlas__tab" type="button" data-map="world" aria-pressed="false">Globe</button>
             </div>
-            <span class="atlas__hint" id="atlasHint">move the pointer to tilt</span>
+            <span class="atlas__hint" id="atlasHint">drag to rotate · click a district</span>
           </div>
-          <div class="atlas__stage" id="travelMapFrame" data-map="bd"></div>
+          <div class="atlas__body">
+            <div class="atlas__stage" id="travelMapFrame" data-map="bd"></div>
+            <aside class="atlas__panel" id="atlasPanel" aria-live="polite" hidden></aside>
+          </div>
           <div class="atlas__foot">
             <figcaption class="atlas__caption" id="travelMapCaption" aria-live="polite"></figcaption>
             <div class="atlas__legend" aria-hidden="true"><span class="is-been">been</span><span class="is-home">home</span><span>not yet</span></div>

@@ -1434,30 +1434,34 @@ html:not(.js) .bars li { --grow: 1; }
 .bd3d__shadow { filter: blur(14px); opacity: 0.7; }
 .bd3d__face { pointer-events: none; }
 .bd3d__face path {
-  fill: #343a36;
-  stroke: #4c5550;
+  fill: var(--land, #343a36);
+  stroke: #5b655f;
   stroke-width: 0.6px;
   vector-effect: non-scaling-stroke;
   pointer-events: auto;
   transition: fill 0.25s var(--ease);
 }
-.bd3d__face path:hover, .bd3d__face path.is-hover { fill: #4a524d; }
+.bd3d__face path:hover, .bd3d__face path.is-hover { fill: #59635d; }
+.bd3d__face path { cursor: pointer; }
+.bd3d__face path.is-active { fill: #6b7670; stroke: #fff; stroke-width: 1.4px; }
 .bd3d__face path.is-home { fill: #e9ebe5; stroke: #b9beb6; }
 .bd3d__face path.is-been, .bd3d__face path.is-home { cursor: pointer; }
 .bd3d__face--lit path {
-  fill: var(--acc);
+  fill: var(--lit, var(--acc));
   stroke: #ffd2bf;
   cursor: pointer;
   filter: drop-shadow(0 0 6px rgba(255, 90, 31, 0.45));
 }
 .bd3d__face--lit path.is-hover, .bd3d__face--lit path.is-focus { fill: #ff7d4d; }
 .bd3d__face--lit path.is-focus { animation: bdFocus 0.9s var(--ease) 3; }
+.bd3d__face--lit path.is-active { fill: #ffb08c; stroke: #fff; stroke-width: 1.6px; filter: drop-shadow(0 0 12px rgba(255, 120, 60, 0.9)); }
+.bd3d__face path.is-home.is-active { fill: #fff; stroke: var(--acc); stroke-width: 1.6px; }
 @keyframes bdFocus { 50% { fill: #fff1ea; } }
 .bd3d__beam {
   position: absolute;
   width: 0;
   height: 0;
-  transform: translateZ(var(--z)) rotateX(-90deg);
+  transform: translateZ(var(--z)) rotateZ(calc(var(--rz, 0) * -1deg)) rotateX(-90deg); /* stands up and keeps facing the viewer while the map spins */
   transform-origin: 0 0;
   transform-style: preserve-3d;
   pointer-events: none;
@@ -1491,8 +1495,90 @@ html:not(.js) .bars li { --grow: 1; }
   opacity: 0;
   transition: opacity 0.3s var(--ease);
 }
-.bd3d__beam.is-focus span { opacity: 1; }
-.bd3d__beam.is-focus i { height: 70px; }
+.bd3d__beam.is-focus span, .bd3d__beam.is-hover span, .bd3d__beam.is-active span { opacity: 1; }
+.bd3d__beam.is-focus i, .bd3d__beam.is-active i { height: 70px; }
+.bd3d__beam.is-active span { background: var(--acc); border-color: var(--acc); color: var(--ink); }
+
+/* map: drag, sea, labels, buttons and tooltip */
+.bd3d { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.bd3d.is-drag, .bd3d.is-drag .bd3d__face path { cursor: grabbing; }
+.bd3d__sea { overflow: visible; }
+.bd3d__ring { fill: none; stroke: rgba(120, 170, 200, 0.16); stroke-width: 1; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: seaRing 4.8s linear infinite; }
+@keyframes seaRing { from { transform: scale(0.7); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.bd3d__geo { font: 500 9px/1 var(--mono); letter-spacing: 0.3em; fill: rgba(236, 238, 232, 0.22); }
+.bd3d__geo.is-sea { fill: rgba(140, 190, 220, 0.4); font-size: 10px; }
+.bd3d__compass circle { fill: rgba(17, 19, 18, 0.6); stroke: rgba(236, 238, 232, 0.25); }
+.bd3d__compass path { fill: var(--acc); }
+.bd3d__compass text { font: 600 9px/1 var(--mono); fill: rgba(236, 238, 232, 0.6); }
+.bd3d__ctrl { position: absolute; left: 18px; bottom: 14px; display: flex; gap: 6px; z-index: 3; }
+.bd3d__btn {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1px solid var(--dark-line); background: rgba(26, 29, 27, 0.85);
+  color: var(--on-dark); font-size: 16px; line-height: 1; cursor: pointer;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.bd3d__btn:hover, .bd3d__btn:focus-visible { border-color: var(--acc); background: rgba(255, 90, 31, 0.14); outline: none; }
+.bd3d__tip {
+  position: absolute; left: 0; top: 0; z-index: 4;
+  display: grid; gap: 3px; padding: 8px 11px; border-radius: 10px;
+  background: rgba(17, 19, 18, 0.92); border: 1px solid var(--dark-line);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+  pointer-events: none; opacity: 0; transition: opacity 0.15s var(--ease);
+  white-space: nowrap;
+}
+.bd3d__tip.is-on { opacity: 1; }
+.bd3d__tip b { font: 600 13px/1.1 var(--sans); color: var(--on-dark); }
+.bd3d__tip small { font: 500 11px/1 var(--mono); color: var(--on-dark-mute); }
+.bd3d__tip.is-been { border-color: rgba(255, 90, 31, 0.6); }
+.bd3d__tip.is-been small { color: #ff9a70; }
+
+/* the district panel beside the map */
+.atlas__body { position: relative; }
+.atlas__stage { transition: margin-right 0.45s var(--ease); }
+.bd3d__tilt { transition: width 0.45s var(--ease); }
+@media (min-width: 901px) {
+  .atlas__body.has-panel .atlas__stage { margin-right: min(390px, 50%); }
+  .atlas__body.has-panel .bd3d__tilt { width: min(78%, 320px); }
+}
+.atlas__panel {
+  position: absolute; top: 8px; right: 16px; bottom: 8px; z-index: 5;
+  width: min(360px, calc(100% - 32px));
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px; border-radius: var(--radius);
+  background: rgba(22, 25, 23, 0.94); border: 1px solid var(--dark-line);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  opacity: 0; transform: translateX(16px);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.atlas__panel[hidden] { display: none; }
+.atlas__panel.is-open { opacity: 1; transform: none; }
+.dpanel__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.dpanel__kicker { margin: 0 0 4px; font: 500 11px/1 var(--mono); color: var(--on-dark-mute); }
+.dpanel__title { margin: 0; font-size: 26px; font-weight: 650; font-stretch: 112%; letter-spacing: -0.02em; line-height: 1; color: var(--on-dark); }
+.dpanel__close { width: 32px; height: 32px; flex: none; border-radius: 50%; border: 1px solid var(--dark-line); background: transparent; color: var(--on-dark); font-size: 20px; line-height: 1; cursor: pointer; }
+.dpanel__close:hover, .dpanel__close:focus-visible { border-color: var(--acc); outline: none; }
+.dpanel__empty { margin: 0; font-size: 14px; color: var(--on-dark-mute); }
+.dpanel__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 0 0 12px; border-radius: 12px; overflow: hidden; background: var(--dark-line); }
+.dpanel__stats > div { display: grid; gap: 3px; padding: 10px 12px; background: #1a1d1b; }
+.dpanel__stats dd { margin: 0; font-size: 22px; font-weight: 650; line-height: 1; color: var(--acc); }
+.dpanel__stats dt { font: 500 11px/1 var(--mono); color: var(--on-dark-mute); }
+.dpanel__years { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.dpanel__year { display: inline-flex; align-items: baseline; gap: 4px; padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(255, 90, 31, 0.45); background: rgba(255, 90, 31, 0.1); font: 500 12px/1 var(--mono); color: var(--on-dark); }
+.dpanel__year small { font-size: 10px; color: #ff9a70; }
+.dpanel__trip { padding-top: 14px; border-top: 1px solid var(--dark-line); margin-top: 14px; }
+.dpanel__meta { display: flex; justify-content: space-between; gap: 10px; margin: 0 0 10px; font-size: 14px; color: var(--on-dark); }
+.dpanel__meta span { font: 500 11px/1.6 var(--mono); color: var(--on-dark-mute); }
+.dpanel__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dpanel__ph { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: #262b28; cursor: pointer; }
+.dpanel__ph.is-cover { grid-column: span 3; aspect-ratio: 16 / 9; }
+.dpanel__ph img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease); }
+.dpanel__ph:hover img { transform: scale(1.07); }
+.dpanel__ph:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.dpanel__go { margin-top: 10px; padding: 0; border: 0; background: none; font: 500 12px/1 var(--mono); color: #ff9a70; cursor: pointer; }
+.dpanel__go:hover { color: var(--acc); }
+
 
 /* the globe */
 .globe { position: relative; width: 100%; height: 540px; cursor: grab; touch-action: pan-y; }
@@ -1589,8 +1675,11 @@ html:not(.js) .bars li { --grow: 1; }
   .journey__body { padding: 18px; }
   .atlas__legend { display: none; }
 }
+@media (max-width: 900px) {
+  .atlas__panel { position: static; width: auto; margin: 0 16px 16px; transform: none; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .bd3d__beam i, .atlas__hint::before { animation: none; }
+  .bd3d__beam i, .atlas__hint::before, .bd3d__ring { animation: none; }
 }
 
 /* ---------------------------------------------------------
