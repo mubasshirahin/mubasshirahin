@@ -404,6 +404,10 @@
           body: new FormData(form),
         });
         if (!res.ok) throw new Error("Request failed");
+        // FormSubmit can answer 200 and still reject the message ({ success: "false", message }),
+        // e.g. when the inbox was never confirmed, so only a clear success counts as sent.
+        const data = await res.json().catch(() => ({}));
+        if (String(data.success) !== "true") throw new Error(data.message || "Not accepted");
         form.reset();
         formNote.textContent = "Sent. Thanks, I'll reply by email.";
       } catch (err) {
